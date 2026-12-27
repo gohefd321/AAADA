@@ -1,6 +1,10 @@
+<!DOCTYPE html>
 <html lang="ko"><head>
     <meta charset="utf-8">
     <title>김로이닷컴</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
     <meta name="description" content="김로이가 누군지 아세요? 사진에는 분명 혼자였습니다.">
     <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADb0lEQVR4nM2XTYgcRRTHf6+qq3s+dvZrJkYUBC+eRRIURBD0phjwKHgQwZt4ENGDAUXUi+BFQk4eBEEEwcMKESQIIiiLKAFFFAUDJppgnMxXnN2ueh56undmszPTM2GNf+hDd1f3+9Wr/6sPuMkSAFW9BTgOaP7sEJXH2BaRS4wATuh/rxMA0YhqF/Cjyx5yBvIYu+MAMha4AAhBCRqWHhMFRARrzP5XdhSzADhQxgjmkBNyIICqIiL89Ot5vvvhZ5LYEVQX+rEgpKmn1VzjwfvuWQzAh0BkLR9uneXkybdwzQ1S7xcCMMbgewOO3Xs321vvFp0qBZCrVq2QNDdpbq6VBvA+oCjGGLqRpbFSn9l+JkC312d48U8u7OxASYD6agPnIlQD3gdCCIsDGMlc+/ADxwmvPU+1WpnrAVXFiPDeR2c4//sfVCtJKeApGdibEL0P+BAIYT6AGhl9W14HAgRVDPDZF9u8/srb0NxYaAjiBapmpgdW6lWioy2aG+uFCY0xM1cL7wOqijUGa03WflmAEJQ09aTeFwC9TrdU7/Iy7Pb6ywPkEhFUldhFnH7zRVqb66MpenoqRIQ0TWk114v7pQHyScT7wPsff0oSx9mz2dSjyjDcdecd3Ha0RQiKMZNfzQUQkeIKqny5fW5UEXvDkNWMTHhDRPAhUHExw52dqf+f44GApilpmhYeqCRJtkjtM5fqZKnmAIlzU9M/F6BaSWisNlhbXckAsvUV7z3X/hmOBVdi50hqMaiSJUPwmgHMqoR8S/YIsMW+DcmVdod2p1eMm/eBKLJ8/e33PPncq9RrVUSEdrvD0088xsvPPsVummLtZMDbbz2Ci4q+5jEeFZFPrstAbrhuf8Djz7zElXYHF0VklZe9G1wbUkliQsg2K/V6lTOff8U3534kqBbVYa3Q6Q449cYLPHT/Mbz3WDu5v5g6BCEEfvntAhcvXSZ2metzGSMkzhU2jCJL+2qXy3/9zbgTrTX0r3bp9QfTwsz2gDWGyFoia1HNVzVBUYa7uxNtBSGyEePVYa0Fa5czoYhwpLmOasA5N5GBsrLWUIljKklcHiCnbdRrnP3gHYIGbuiooEq9Vh0BXb+/nJmBxkpt+cAlNdMDy6T9IJXxgLJ3MCn14Q0oj6HjAI5scjjsUxFjMRz8Xw6nN1P/AtOO41RGWzNlAAAAAElFTkSuQmCC">
     <meta property="og:type" content="website">
@@ -101,6 +105,7 @@
         position: absolute;
         z-index: 2;
         font-family: "Black Han Sans", sans-serif;
+        font-weight: 400;
         font-size: 18px;
         color: var(--dk);
         padding: 4px 12px;
@@ -160,7 +165,7 @@
       h1,
       h2 {
         font-family: "Black Han Sans", "Noto Sans KR", sans-serif;
-        font-weight: 900;
+        font-weight: 400;
         margin: 0;
         line-height: 1.05;
       }
@@ -245,6 +250,7 @@
         background: var(--sun);
         color: #0f2a44;
         font-family: "Black Han Sans", sans-serif;
+        font-weight: 400;
         font-size: 20px;
         line-height: 1.15;
         text-align: center;
@@ -687,51 +693,7 @@
     <nav class="nav" aria-label="메뉴">
       <div class="nav-in">
         <a class="brand" href="https://www.scsmsu.com"><b>김로이</b>닷컴</a>
-        <div class="nav-r">
-          <div class="ib">
-            <button id="lb" type="button" aria-label="언어 선택" aria-haspopup="true" aria-expanded="false">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"></path>
-              </svg>
-            </button>
-            <ul class="menu" id="lm" role="menu">
-              <li>
-                <button type="button" role="menuitemradio" aria-checked="true" data-l="0">
-                  <span class="fl" aria-hidden="true">🇰🇷</span>한국어
-                </button>
-              </li>
-              <li>
-                <button type="button" role="menuitemradio" aria-checked="false" data-l="1">
-                  <span class="fl" aria-hidden="true">🇯🇵</span>日本語
-                </button>
-              </li>
-              <li>
-                <button type="button" role="menuitemradio" aria-checked="false" data-l="2">
-                  <span class="fl" aria-hidden="true">🇺🇸</span>English
-                </button>
-              </li>
-            </ul>
-          </div>
-          <div class="ib">
-            <a href="https://apps.scsmsu.com" aria-label="앱스"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <circle cx="6" cy="6" r="1.8"></circle>
-                <circle cx="12" cy="6" r="1.8"></circle>
-                <circle cx="18" cy="6" r="1.8"></circle>
-                <circle cx="6" cy="12" r="1.8"></circle>
-                <circle cx="12" cy="12" r="1.8"></circle>
-                <circle cx="18" cy="12" r="1.8"></circle>
-                <circle cx="6" cy="18" r="1.8"></circle>
-                <circle cx="12" cy="18" r="1.8"></circle>
-                <circle cx="18" cy="18" r="1.8"></circle></svg></a>
-          </div>
-          <div class="ib">
-            <a href="https://login.scsmsu.com" aria-label="사용자 로그인"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                <circle cx="12" cy="8" r="4"></circle>
-                <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg></a>
-          </div>
-        </div>
-      </div>
+
     </nav>
     <main>
       <header class="hero">
@@ -756,150 +718,77 @@
 
       <section>
         <h2><span>프로필</span></h2>
-        <span class="badge" style="background: var(--c2); right: 4%; top: 40px; --r: 10deg">01:17</span>
         <dl class="profile">
-          <dt>본명</dt>
-          <dd>김로이</dd>
-          <dt>생년월일</dt>
-          <dd>2007년 12월 7일</dd>
-          <dt>거주지</dt>
-          <dd>서울 반포</dd>
-          <dt>출생지</dt>
-          <dd>서울 역삼</dd>
-          <dt>MBTI</dt>
-          <dd>ESFP</dd>
-          <dt>혈액형</dt>
-          <dd>A형</dd>
-          <dt>키</dt>
-          <dd>165cm</dd>
-          <dt>취미</dt>
-          <dd>드라마·영화 보기, 엔딩 뒤의 소리 듣기</dd>
+          <dt>이름</dt>
+          <dd>김로이 (구전 기록상 존재, 주민등록 말소됨)</dd>
+          <dt>출생</dt>
+          <dd>알 수 없음</dd>
+          <dt>발견 장소</dt>
+          <dd>현상되지 않은 필름 속 두 번째 의자</dd>
           <dt>특기</dt>
-          <dd>탄산음료 모두 섞어먹기</dd>
+          <dd>혼자 찍은 사진에 자연스럽게 찍히기, 등 뒤에서 숨소리 내기</dd>
+          <dt>주의사항</dt>
+          <dd>이 페이지를 3분 이상 바라보지 마세요. 화면이 꺼졌을 때 유리에 비치는 얼굴을 확인하지 마세요.</dd>
+          <dt>현재 위치</dt>
+          <dd>바로 뒤.</dd>
         </dl>
       </section>
 
-      <section>
-        <h2><span>SNS</span></h2>
-        <ul class="sns">
-          <li>
-            <a href="https://www.instagram.com/scsmsu/" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" fill="#FF0069" aria-hidden="true">
-                  <path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"></path></svg></span>Instagram</a>
-          </li>
-          <li>
-            <button type="button" data-msg="영상은 1분 17초에 끝나요. 그 뒤로는 발소리만 나요.">
-              <span class="ic"><svg viewBox="0 0 24 24" fill="#FF0000" aria-hidden="true">
-                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path></svg></span>YouTube
-            </button>
-          </li>
-          <li>
-            <button type="button" data-msg="방금 지나간 사람을 보셨나요?">
-              <span class="ic"><svg viewBox="0 0 24 24" fill="#000000" aria-hidden="true">
-                  <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path></svg></span>TikTok
-            </button>
-          </li>
-          <li>
-            <button type="button" data-msg="싸이월드가 돌아오면 같이 돌아올께요">
-              <span class="ic"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADl0lEQVR42tWavXLTUBCFv73JDAUVwwwdE4WCklewUvMQsQv8wxNAFfkVaBIbZuw8iZ2KoYSKKlFKOloKayl0LUuObOteKYmzTZIiuufc/Tu7kqgqjdhAQhJaCAEJAUIABEAMgBJj7O8JV4x12sSx4k1gIAEJpwgBStvjCTHCvC4ZPwI9OQMimrMYmDLS4f0SaB54bSLVCAwkYMEEIeRhLMZwwrnG9QmksX7Dw1slEqZCZXkM8AABCTMbth4eSMHP2A+LNuWFeQLgAdoMJKzmgTTmZ7YJ7ZOV5sRdDyyY7CH4VU5s9UBX2giTRmq5csuBlQ6L7EJOa5dipZPv3EUCPbmpcftRpQa0lCD+DTFmpMd3CfjevjJnrCfeWsqHiDDlQjvFHPALncgLPMC5xtZjkcelhcUk7kr73kJml/mRCJaYjaXRcg6bJfiP8s4b/Ac5zkgIrpL6dEXAVc8f0LFJ/54FP+nJJ2fwXfmG4ZquvLUhPHTMgyAl4B4+UdZMhFf25+vSJO2J2spWBuCN9f7LLCfUXkzVMBpIaBCOnOAbLitWmBsLdO7g2bkTloSWWbqicvmqoNEz8Mp8We4qVyZ1IKGEhsSBgLIO/jewQPlVuP0V4W1gfgB/WXC9dklzt4AQJwK3hb8v9DvPeM5IR4VbXJXFaKOeH+lnRvqCr/pn6xk7Etk4SYcD7obPF/23o7a7VrjYzQNNWVfa9GVSIKF0MLnKMpBwY1VaqWEXLRaYbPFUxbY//BRdGzzGOuVc57nkntjy15Rcj01JYm6LuaOaJINcnvifkSsqJlv3OYqoEru0AM5Kb7grs6wU+5+xngDxoaMHNj98rFP60kJp223CFMMVCS2UMPvfXZLBceA5tIdUt75MNjYnYWgvJAKi7LmSzbSdreGzY4VS0jCvRPu4Lq52L5zSTV6IoZV5uIr07ok6SnFJJ7KuzJxcl5uIGizDXhiMbR5Dx3mg7ezuXUtj12E/4SrfyGJ8JrImSPhuvO1mwnhq8RWJvky8GtNAAltaI69z72wl6m3kqu/1669VYKRyv4ut5auj/GJLOCr0g3tZbD38i4zaO6intdzNbeQ2y+lzTRvVvpkpLzJmy2za2SPwJwVZXmmgSRMl2mfwLi/5HiMnluJv3sxr1oclUZqw/jPxKrEjT9nh0hCjquD9PjVoopM+2qcGmzV/2wu02q5dY00vjXxukyeTSt3Nn9soMcptU5/b/AdtftG4PmI3NQAAAABJRU5ErkJggg==" alt="" aria-hidden="true"></span>싸이월드
-            </button>
-          </li>
-          <li>
-            <a href="https://pedia.watcha.com/ko/users/6NW5QNDKggx1Y" target="_blank" rel="noopener noreferrer"><span class="ic"><img src="data:image/png;base64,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" alt="" aria-hidden="true"></span>왓챠피디아</a>
-          </li>
-          <li>
-            <a href="https://filmarks.com/users/scsmsu" target="_blank" rel="noopener noreferrer"><span class="ic"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFOElEQVR42u2ZeVDVVRTHP+/BYxNZBEFZBIUCRQy3zGWMFnQqR0UtcmRKyUjHMZ0xC0dLa5zcUCdN09zXtDRrFAsRSM0lXFHErRQcLEwcJ1L8I+n0x8V54OPB+/0eD8PxzNz5/e69v9+593vvueeexQAITZiMNHF6DOCRBhAR1jggxBElwB8pPY4Et3IM/2rFMYyXzESkGFkz/38EwGCovd3JCfn0AyQqQtWjIpB/LisAlUVIp/aqPTIcmTMFMZlq52M0OhhAdCSSswXp17dm++jh5sluW4YM6ocs+hgpy1c7MTAB2bpU9UsxMiGl5v/P90b2bELiYhwMwN1NTUCKkeMZyKuvIJ7NkN+Pmtvvl72bkVGvIZkbLfvK8hEfb2TIS0jeTnO7r7d2AAatN/H1ExDgp97z8mF3LsyYqF1zzF0GT8dB/DOqXn4bvGMaQY0WlZjf05fDe6n6VN+7o2DxWvPqVeerhZy1/nD4BFwrhdzD8EIf8PTQN7CbKyT2hzFToF9fuF6mj4/NIhQUCJ07QucYc2kbav8lVHwNTp6tKgXqWfJHAwPYsgSSBjSeefDdHkh8uwHPwM1bjWvfaBnPaOs212uPCGzLgEWrofRP+wBoOdBWRaiFD8RVyfqNm7BuQd2Mxk2D9duhVUu4cxcKshQPPZQyGfxbmM9EXTtisQPRkfDbAbiZD9mbIX2qbYNu3AGr5sG5HKishKwD1r/9ehdMnGG9/14lzJ0CWZug7BQUHYLYaBvV6PlfYdZSWDFb1W9XwK2/6gcQ1Q5WbQGjQanIfUfAVIuSvlMBn3wGg/tb51X+t7rYvDxVfd5yOHNeozk9KRW5e1GZC4XZlubAg+V8DpLQBwkORJydEB8vJCjAsoQFIyOHIeVnrfO68BMy9GWk4iIydbwdpkTXWFg+Sz21UGwCTEiB0cP1H+T8c5CaBnmndGohdzeY/6H2yTcUPdUeFn4EHu46AJhM8M0X8GyPh+vv9uoKO1aAi4tGNdqtExz8FlxM2gY8WQDT0mH/LxAeAiGtLe2flXPBz9d2nvcqIT4JDh7VYMwdOw3JE5QJYTTYPlhLP+gRp/5vGwpdYi0B1CcSD2qXlMnWJ1+vLfTW67Byjvatb4hDDDB+Ony+Vuch9vOF6Ah4f9bDkf/pCyG4FQS21AGguSf8uEE5Kx2egJmLNcZp7Iy2LlipTJK0sZC5AXy8NQBwc4Odq6FblfyOHAaFl2yfeOY+uHAZIsP1Azh2GsYmm9Vpxhpo5mHjIQ70h13ZyuvqHANREbWbBLVRRjYkpsKYZIjvqR+AyRn+Fbh0RRlzJwrUvC5ftQFAcYnyde+ThzsMH2TbwANehIoL6h6xh7yag1cHZTfZ7Q9U3IU2QRpWz2T/AQ4Ltm3yNjs04aGNq4HCQxo4KpFzEJo3U2dCC3O9Dn7mfgdEJe5T7+7qlg3wg0mpEBSgf8LXyyD9Syi9AVevKRPE4eH13euUzX4uB3lnRP1+Ql1l3JvImSz1nrtVX3TaqFc+oyPA1xtOFepbtbOXlG3U8Untcm9XaDGs2kDJQyBtdh2u4W3rfWmzYcRgcz2kNTg5OViEAvyr3MdcJCUJcXFR7T+srykaR75H3hiKJA9R5eftNfuzv1L/OTur7wr2qvY2wQ4Or4cGqZD4g4mI2Gjk3hUVSn+uF9KrG3LrjJpUeSES3xPp0x3ZtUblCLrEWiZOBiYg7do8xBRT9dVzdUWKDikAJXmIh3vNRWgSObIRiQpASlITTfIZDCrBpzPv5bgMDY8z9Y8BPFoA/gP57Qojgi7nPQAAAABJRU5ErkJggg==" alt="" aria-hidden="true"></span>Filmarks</a>
-          </li>
-        </ul>
-      </section>
 
       <section>
         <h2><span>업적</span></h2>
-        <span class="badge" style="background: var(--c3); right: 6%; top: 36px; --r: -8deg">REPLAY</span>
         <ol class="log">
           <li>
-            <time>2007</time><b>지구 출생</b>
-            <p>첫 데뷔작. 우렁찬 울음으로 현장을 압도했다.</p>
+            <time>2009</time>
+            <b>빈 프레임 점거 (1회 달성)</b>
+            <p>아무것도 찍지 않은 카메라 셔터를 누른 뒤, 현상된 사진 속 한가운데에 선명하게 등장함.</p>
           </li>
           <li>
-            <time>2010</time><b>잠원어린이집 입학</b>
-            <p>낮잠 사진마다 빈 이불이 한 채씩 더 깔려 있다.</p>
+            <time>2015</time>
+            <b>거울 속 시차 유발</b>
+            <p>양치질을 마치고 고개를 들었을 때, 거울 속 자신의 모습이 0.5초 늦게 따라오도록 만듦.</p>
           </li>
           <li>
-            <time>2011</time><b>배배궁 서초원 입학</b>
-            <p>같은 반포 동네 안에서 더 큰 무대로 옮겼다.</p>
+            <time>2020</time>
+            <b>이어폰 너머 속삭임 송출</b>
+            <p>재생 중인 음악이 완전히 멈췄는데도 왼쪽 귀에서만 "거기 있어?"라는 목소리가 들리게 함.</p>
           </li>
           <li>
-            <time>2013</time><b>부산사회체육센터 유아체능단 입단</b>
-            <p>
-              부산에서 체력 단련 시작. 이때 쌓은 기초 체력이 훗날 체력건강 으뜸상으로 이어졌다.
-            </p>
-          </li>
-          <li>
-            <time>2015</time><b>서울 예일초등학교 입학</b>
-            <p>초등학교 시대 개막. 독서상, 으뜸상 등 수상 행진이 시작됐다.</p>
-          </li>
-          <li>
-            <time>2021</time><b>성남 백현중학교 입학</b>
-            <p>새 학교에서도 복도 끝 문은 같은 열쇠로 열렸다.</p>
-          </li>
-          <li>
-            <time>지금</time><b>서울 청담고등학교 재학</b>
-            <p>그날부터 복도 끝에 교실이 하나 더 생겼다.</p>
+            <time>2026</time>
+            <b>방문 기록 잠식</b>
+            <p>브라우저 기록을 모두 지워도 주소창에 '김로이'가 자동으로 완성되도록 남김.</p>
           </li>
         </ol>
       </section>
 
+
       <section>
         <h2><span>수상 내역</span></h2>
-        <span class="badge" style="background: var(--c1); right: 8%; top: 34px; --r: 8deg">🏆 12회</span>
         <ol class="log">
           <li>
-            <time>2015</time><b>도전! 체스킹 체스 토너먼트</b>
-            <p>동상</p>
+            <time>2007</time>
+            <b>올해의 '분명 혼자였는데' 사진 부문 대상</b>
+            <p>현상소 직원이 사진을 본 직후 모든 필름을 불태우고 잠적함.</p>
           </li>
           <li>
-            <time>2016</time><b>예일초등학교 체력건강 부문</b>
-            <p>으뜸상 (1위)</p>
+            <time>2012</time>
+            <b>가장 자연스러운 그림자상</b>
+            <p>해가 진 방 안에서도 본인의 그림자가 혼자 움직이는 모습이 포착되어 수상.</p>
           </li>
           <li>
-            <time>2016</time><b>예일초등학교 독서상</b>
-            <p>금상 (2위)</p>
+            <time>2018</time>
+            <b>심야 CCTV 최다 출연상</b>
+            <p>아무도 살지 않는 빈집의 현관문 앞에서 매일 새벽 3시 19분에 정면으로 카메라를 응시함.</p>
           </li>
           <li>
-            <time>2016</time><b>예일초등학교 방학과제물전시회</b>
-            <p>우수상 (1위)</p>
+            <time>2023</time>
+            <b>명예의 전당 헌액 (사유: 기억 오염)</b>
+            <p>이 웹사이트에 접속한 방문자의 84%가 "원래 김로이와 친구였다"고 주장하기 시작함.</p>
           </li>
           <li>
-            <time>2017</time><b>예일초등학교 독서상</b>
-            <p>금상 (2위)</p>
-          </li>
-          <li>
-            <time>2017</time><b>예일초등학교 컴퓨터재능 부문</b>
-            <p>으뜸상 (1위)</p>
-          </li>
-          <li>
-            <time>2017</time><b>예일초등학교 방학과제물전시회</b>
-            <p>우수상 (1위)</p>
-          </li>
-          <li>
-            <time>2018</time><b>사단법인국제창의교육연구협회 아동미술대회</b>
-            <p>우수상</p>
-          </li>
-          <li>
-            <time>2018</time><b>한국미술교육학회 세계아동미술대전</b>
-            <p>입상</p>
-          </li>
-          <li>
-            <time>2019</time><b>예일초등학교 독서상</b>
-            <p>동상 (3위)</p>
-          </li>
-          <li>
-            <time>2021</time><b>TedI SW&amp;Algorithm Competition C언어 부문</b>
-            <p>금상</p>
-          </li>
-          <li>
-            <time>2025</time><b>청담고등학교 생각하고 글쓰기</b>
-            <p>최우수상</p>
+            <time>2026</time>
+            <b>올해의 방문자 선정</b>
+            <p>지금 이 글을 읽고 있는 당신을 찾아가는 중입니다.</p>
           </li>
         </ol>
       </section>
@@ -911,10 +800,7 @@
         <blockquote>“내가 멈추면 한 걸음 더 들려.”<cite>- 김로이</cite></blockquote>
       </section>
 
-      <section class="fan">
-        <p>퇴장료는 방명록 한 줄입니다. 같은 이름이 먼저 적혀 있어도 그냥 두세요.</p>
-        <button id="b" type="button">방명록 작성하기</button>
-      </section>
+
 
       <footer>
         © 김로이<button id="ryDot" type="button" aria-label="닷">닷</button>컴
@@ -928,278 +814,6 @@
       </div>
     </div>
     <script>
-      (function () {
-        var b = document.getElementById("b");
-        b.addEventListener("click", function () {
-          window.location.href = "https://chatm.scsmsu.com/guestbook/";
-        });
-        var yr = document.getElementById("yr"),
-          t = new Date(),
-          a = t.getFullYear() - 2007;
-        if (t.getMonth() < 11 || (t.getMonth() === 11 && t.getDate() < 7)) a--;
-        if (yr && a > 0) yr.textContent = a;
-      })();
-      (function () {
-        var lb = document.getElementById("lb"),
-          m = document.getElementById("lm");
-        function set(o) {
-          m.classList.toggle("open", o);
-          lb.setAttribute("aria-expanded", o);
-        }
-        lb.addEventListener("click", function (e) {
-          e.stopPropagation();
-          set(!m.classList.contains("open"));
-        });
-        m.addEventListener("click", function (e) {
-          var t = e.target.closest("button");
-          if (!t) return;
-          [].forEach.call(m.querySelectorAll("button"), function (x) {
-            x.setAttribute("aria-checked", x === t);
-          });
-          set(false);
-        });
-        document.addEventListener("click", function () {
-          set(false);
-        });
-        document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape") set(false);
-        });
-      })();
-      (function () {
-        var D = {
-            프로필: ["プロフィール", "Profile"],
-            "공식 프로필 · 두 번째 촬영": ["公式プロフィール・二度目の撮影", "Official profile · Second exposure"],
-            "사진을 찍을 때는 의자가 두 개였어요.": ["撮影したとき、椅子は二脚ありました。", "There were two chairs when we took this picture."],
-            인생: ["人生", "Life"],
-            년차: ["年目", " yrs"],
-            본명: ["本名", "Real name"],
-            생년월일: ["生年月日", "Date of birth"],
-            거주지: ["居住地", "Residence"],
-            출생지: ["出身地", "Birthplace"],
-            혈액형: ["血液型", "Blood type"],
-            키: ["身長", "Height"],
-            취미: ["趣味", "Hobbies"],
-            특기: ["特技", "Special skill"],
-            김로이: ["金路怡", "Kim Roi"],
-            "2007년 12월 7일": ["2007年12月7日", "Dec 7, 2007"],
-            "서울 반포": ["ソウル・盤浦", "Banpo, Seoul"],
-            "서울 역삼": ["ソウル・駅三", "Yeoksam, Seoul"],
-            A형: ["A型", "Type A"],
-            "드라마·영화 보기, 엔딩 뒤의 소리 듣기": ["ドラマや映画を観て、エンドロールの後の音を聞くこと", "Watching films and listening past the credits"],
-            "탄산음료 모두 섞어먹기": [
-              "炭酸飲料を全部混ぜて飲むこと",
-              "Mixing all the sodas together",
-            ],
-            업적: ["実績", "Achievements"],
-            "수상 내역": ["受賞歴", "Awards"],
-            어록: ["名言", "Quotes"],
-            "🏆 12회": ["🏆 12回", "🏆 12 wins"],
-            "단독!": ["独占！", "Exclusive!"],
-            지금: ["今", "Now"],
-            "지구 출생": ["地球に誕生", "Born on Earth"],
-            "첫 데뷔작. 우렁찬 울음으로 현장을 압도했다.": [
-              "デビュー作。元気な産声で現場を圧倒した。",
-              "Debut work. Overwhelmed the scene with a mighty cry.",
-            ],
-            "잠원어린이집 입학": [
-              "蚕院保育園 入園",
-              "Enrolled at Jamwon Kindergarten",
-            ],
-            "낮잠 사진마다 빈 이불이 한 채씩 더 깔려 있다.": ["お昼寝の写真にはいつも空の布団が一組余っている。", "Every nap-time photo shows one extra empty bed."],
-            "배배궁 서초원 입학": [
-              "ペペグン瑞草園 入園",
-              "Enrolled at Baebaegung Seocho",
-            ],
-            "같은 반포 동네 안에서 더 큰 무대로 옮겼다.": [
-              "同じ盤浦の町の中で、より大きな舞台へと移した。",
-              "Same Banpo neighborhood, just a bigger stage.",
-            ],
-            "부산사회체육센터 유아체능단 입단": [
-              "釜山社会体育センター 幼児体能団 入団",
-              "Joined the Busan Community Sports Center kids’ athletics program",
-            ],
-            "부산에서 체력 단련 시작. 이때 쌓은 기초 체력이 훗날 체력건강 으뜸상으로 이어졌다.":
-              [
-                "釜山で体力づくりを開始。このとき培った基礎体力が、のちの体力健康部門の最優秀賞につながった。",
-                "Started physical training in Busan. The base fitness built then led to the fitness top prize later.",
-              ],
-            "서울 예일초등학교 입학": [
-              "ソウル 礼一小学校 入学",
-              "Enrolled at Seoul Yale Elementary School",
-            ],
-            "초등학교 시대 개막. 독서상, 으뜸상 등 수상 행진이 시작됐다.": [
-              "小学校時代が開幕。読書賞や最優秀賞など受賞ラッシュが始まった。",
-              "The elementary school era begins. A string of awards, from reading to top prizes, started.",
-            ],
-            "성남 백현중학교 입학": [
-              "城南 栢峴中学校 入学",
-              "Enrolled at Seongnam Baekhyeon Middle School",
-            ],
-            "새 학교에서도 복도 끝 문은 같은 열쇠로 열렸다.": ["新しい学校でも廊下の突き当たりの扉は同じ鍵で開いた。", "The same key opened the door at the end of the hall at the new school."],
-            "서울 청담고등학교 재학": [
-              "ソウル 清潭高校 在学",
-              "Attending Seoul Cheongdam High School",
-            ],
-            "그날부터 복도 끝에 교실이 하나 더 생겼다.": [
-              "あの日から廊下の奥に教室が一つ増えた。",
-              "That day, an extra classroom appeared at the end of the hall.",
-            ],
-            "도전! 체스킹 체스 토너먼트": [
-              "挑戦！チェスキング チェストーナメント",
-              "Challenge! Chess King Chess Tournament",
-            ],
-            동상: ["銅賞", "Bronze Prize"],
-            "예일초등학교 체력건강 부문": [
-              "礼一小学校 体力健康部門",
-              "Yale Elementary School, Physical Fitness Category",
-            ],
-            "으뜸상 (1위)": ["最優秀賞（1位）", "Top Prize (1st)"],
-            "예일초등학교 독서상": [
-              "礼一小学校 読書賞",
-              "Yale Elementary School Reading Award",
-            ],
-            "금상 (2위)": ["金賞（2位）", "Gold Prize (2nd)"],
-            "예일초등학교 방학과제물전시회": [
-              "礼一小学校 休み課題作品展示会",
-              "Yale Elementary School Vacation Project Exhibition",
-            ],
-            "우수상 (1위)": ["優秀賞（1位）", "Excellence Award (1st)"],
-            "예일초등학교 컴퓨터재능 부문": [
-              "礼一小学校 コンピューター才能部門",
-              "Yale Elementary School, Computer Talent Category",
-            ],
-            "사단법인국제창의교육연구협회 아동미술대회": [
-              "社団法人国際創意教育研究協会 児童美術大会",
-              "International Creative Education Research Association Children’s Art Contest",
-            ],
-            우수상: ["優秀賞", "Excellence Award"],
-            "한국미술교육학회 세계아동미술대전": [
-              "韓国美術教育学会 世界児童美術大展",
-              "Korean Art Education Society World Children’s Art Exhibition",
-            ],
-            입상: ["入賞", "Prize Winner"],
-            "동상 (3위)": ["銅賞（3位）", "Bronze Prize (3rd)"],
-            "TedI SW&Algorithm Competition C언어 부문": [
-              "TedI SW&Algorithm Competition C言語部門",
-              "TedI SW&Algorithm Competition, C Language Category",
-            ],
-            금상: ["金賞", "Gold Prize"],
-            "청담고등학교 생각하고 글쓰기": [
-              "清潭高校白日場",
-              "Cheongdam High School, Thinking and Writing",
-            ],
-            최우수상: ["最優秀賞", "Top Excellence Award"],
-            "“이게 나임. 왼쪽에 있는 쪽.”": ["「これが僕。左のほう。」", "“That’s me. The one on the left.”"],
-            "“내가 멈추면 한 걸음 더 들려.”": ["「立ち止まると、もう一歩聞こえる。」", "“When I stop, I hear one more step.”"],
-            "- 김로이": ["- ロイ", "- Roy"],
-            "퇴장료는 방명록 한 줄입니다. 같은 이름이 먼저 적혀 있어도 그냥 두세요.": ["退場料は一行です。先に同じ名前があっても消さないでください。", "Leave a line before you go. If your name is already there, leave it there."],
-            "방명록 작성하기": ["ゲストブックを書く", "Sign the Guestbook"],
-            김로이닷컴: ["김로이닷컴", "김로이닷컴"],
-            "김로이 프로필 사진": [
-              "ロイのプロフィール写真",
-              "Roy profile photo",
-            ],
-            "언어 선택": ["言語選択", "Language"],
-            앱스: ["アプリ", "Apps"],
-            "사용자 로그인": ["ユーザーログイン", "User login"],
-            메뉴: ["メニュー", "Menu"],
-            문의하기: ["お問い合わせ", "Contact"],
-            싸이월드: ["Cyworld", "Cyworld"],
-            왓챠피디아: ["WATCHA PEDIA", "Watcha Pedia"],
-            "영상은 1분 17초에 끝나요. 그 뒤로는 발소리만 나요.": ["映像は1分17秒まで。その後は足音だけです。", "The video ends at 1:17. All you hear after that is footsteps."],
-            "방금 지나간 사람을 보셨나요?": ["今、通り過ぎた人が見えましたか？", "Did you see who just walked past?"],
-            "싸이월드가 돌아오면 같이 돌아올께요": [
-              "サイワールドが戻ってきたら、僕も戻ってきます",
-              "I’ll be back when Cyworld is back",
-            ],
-            확인: ["OK", "OK"],
-          },
-          N = [
-            ["ロ", "イ", ""],
-            ["R", "o", "y"],
-          ],
-          T = [],
-          X = [],
-          ln = document.documentElement,
-          TO = document.title;
-        var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT),
-          n;
-        while ((n = w.nextNode())) {
-          var p = n.parentNode;
-          if (!p || !p.closest || p.closest("script,style,.menu,h1")) continue;
-          var k = p.matches(".brand b") ? "@brand" : n.nodeValue.trim();
-          if (D[k]) T.push({ n: n, o: n.nodeValue, v: D[k] });
-        }
-        [].forEach.call(
-          document.querySelectorAll("[aria-label],img[alt]"),
-          function (e) {
-            var a = e.hasAttribute("aria-label") ? "aria-label" : "alt",
-              o = e.getAttribute(a);
-            if (D[o]) X.push({ e: e, a: a, o: o, v: D[o] });
-          },
-        );
-        var H = [].slice.call(document.querySelectorAll(".hero h1 span")),
-          HO = H.map(function (s) {
-            return s.textContent;
-          });
-        function ap(l) {
-          if (document.body.classList.contains('after')) {
-            var changed = T.find(r=>r.o.trim()==='사진을 찍을 때는 의자가 두 개였어요.');
-            if(changed){changed.o='이제 두 자리 다 찼어요.';changed.v=['今はもう二席とも埋まっています。','Both seats are taken now.']}
-          }
-          T.forEach(function (r) {
-            r.n.nodeValue = l ? r.v[l - 1] : r.o;
-          });
-          H.forEach(function (s, i) {
-            s.textContent = l ? N[l - 1][i] : HO[i];
-          });
-          X.forEach(function (r) {
-            r.e.setAttribute(r.a, l ? r.v[l - 1] : r.o);
-          });
-          document.title = l ? D[TO][l - 1] : TO;
-          ln.lang = ["ko", "ja", "en"][l];
-          [].forEach.call(
-            document.querySelectorAll("#lm button"),
-            function (b, i) {
-              b.setAttribute("aria-checked", i === l);
-            },
-          );
-          try {
-            localStorage.setItem("lang", l);
-          } catch (e) {}
-        }
-        document.getElementById("lm").addEventListener("click", function (e) {
-          var b = e.target.closest("button");
-          if (b) ap(+b.getAttribute("data-l"));
-        });
-        function detectLang() {
-          var langs = navigator.languages && navigator.languages.length
-            ? navigator.languages
-            : [navigator.language || ""];
-          for (var i = 0; i < langs.length; i++) {
-            var tag = String(langs[i]).toLowerCase();
-            if (tag === "ja" || tag.indexOf("ja-") === 0) return 1;
-            if (tag === "ko" || tag.indexOf("ko-") === 0) return 0;
-            if (tag === "en" || tag.indexOf("en-") === 0) return 2;
-          }
-          return 0;
-        }
-
-        window.addEventListener('hallclosed',function(){ap(Math.max(0,['ko','ja','en'].indexOf(ln.lang)))});
-        var s0 = detectLang();
-        try {
-          var saved = localStorage.getItem("lang");
-          if (saved !== null && saved !== "" && !isNaN(+saved)) {
-            var nLang = +saved;
-            if (nLang >= 0 && nLang <= 2) s0 = nLang;
-          }
-        } catch (e) {}
-        if (s0 > 0 && s0 < 3) ap(s0);
-        window.tr = function (k) {
-          var l = ["ko", "ja", "en"].indexOf(ln.lang);
-          return l > 0 && D[k] ? D[k][l - 1] : k;
-        };
-      })();
       (function () {
         var md = document.getElementById("md"),
           mm = document.getElementById("mm"),
