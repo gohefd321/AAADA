@@ -1270,6 +1270,11 @@ if (typeof document !== 'undefined') (function () {
     e.preventDefault();
     var p = toLogical(e);
     if (S.mode === 'intro' || S.mode === 'loading') { startFromIntro(); return; }
+    if ((S.mode === 'play' || S.mode === 'finale') && p.x > 900 && p.y < 60) {
+      var nowMs = performance.now();
+      if (nowMs - (S.cornerAt || 0) < 700) { S.cornerAt = 0; closeAll(); return; }
+      S.cornerAt = nowMs; return;
+    }
     handlePointerDown(p.x, p.y);
   });
   cv.addEventListener('pointermove', function (e) {

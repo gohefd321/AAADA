@@ -2659,6 +2659,18 @@ body.seen5 footer::after{content:'🍜';margin-left:6px}
     at = now; buf = (buf + e.key).slice(-4);
     if (buf === '2009') { buf = ''; open(); }
   });
+  var taps = 0, tapAt = 0;
+  var ft = document.querySelector('footer');
+  if (ft) ft.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return;
+    var t = e.target;
+    if (t && t.closest && t.closest('#ryDot, a, button, input, textarea, select')) return;
+    if (busy()) return;
+    var now = performance.now();
+    if (now - tapAt > 1400) taps = 0;
+    tapAt = now; taps++;
+    if (taps >= 4) { taps = 0; open(); }
+  });
 })();
 </script>
 <!--RM:END-->
