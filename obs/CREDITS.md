@@ -113,6 +113,10 @@ All third-party assets are CC0 / MIT or generated for this project. See manifest
 - **PIL generated (gen_textures.py)** — generated for this project — plate_school_1.png
 - **PIL generated (gen_textures.py)** — generated for this project — plate_school_2.png
 - **PIL generated (gen_textures.py)** — generated for this project — plate_school_3.png
+- **PIL generated (gen_textures.py)** — generated for this project — poster_hospital.png
+- **PIL generated (gen_textures.py)** — generated for this project — poster_kim.png
+- **PIL generated (gen_textures.py)** — generated for this project — poster_nuclear.png
+- **PIL generated (gen_textures.py)** — generated for this project — poster_school.png
 - **PIL generated (gen_textures.py)** — generated for this project — sign_hospital.png
 - **PIL generated (gen_textures.py)** — generated for this project — sign_nuclear.png
 - **PIL generated (gen_textures.py)** — generated for this project — sign_school.png

@@ -333,6 +333,50 @@
    "url": ""
   },
   {
+   "id": "assets:gen:poster_hospital.png",
+   "file": "assets/gen/poster_hospital.png",
+   "bytes": 16004,
+   "sha256": "1eaa603a5fd9a86f9a0141138e4f59ad931771dbb13f18fe493c1ff52926c05f",
+   "license": "in-project",
+   "source": "PIL generated (gen_textures.py)",
+   "author": "generated for this project",
+   "title": "poster_hospital.png",
+   "url": ""
+  },
+  {
+   "id": "assets:gen:poster_kim.png",
+   "file": "assets/gen/poster_kim.png",
+   "bytes": 38453,
+   "sha256": "2cd197baa3e821a2ea5b918420ce473f31f472111db721fcc08b43ee0d4ad95d",
+   "license": "in-project",
+   "source": "PIL generated (gen_textures.py)",
+   "author": "generated for this project",
+   "title": "poster_kim.png",
+   "url": ""
+  },
+  {
+   "id": "assets:gen:poster_nuclear.png",
+   "file": "assets/gen/poster_nuclear.png",
+   "bytes": 10270,
+   "sha256": "f3470af361bda0a402ad0b3aee1d41a075214b37a533e760b11908a3629746bd",
+   "license": "in-project",
+   "source": "PIL generated (gen_textures.py)",
+   "author": "generated for this project",
+   "title": "poster_nuclear.png",
+   "url": ""
+  },
+  {
+   "id": "assets:gen:poster_school.png",
+   "file": "assets/gen/poster_school.png",
+   "bytes": 14022,
+   "sha256": "e08cc01501090d19d9bcd8d72266058c586f8ff8448b3fac7d100c629d21d280",
+   "license": "in-project",
+   "source": "PIL generated (gen_textures.py)",
+   "author": "generated for this project",
+   "title": "poster_school.png",
+   "url": ""
+  },
+  {
    "id": "assets:gen:sign_hospital.png",
    "file": "assets/gen/sign_hospital.png",
    "bytes": 8698,

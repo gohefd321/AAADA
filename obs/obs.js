@@ -5,11 +5,11 @@ const OBS_CAUGHT = { freeze: 1200, hand: 1200, black: 600, frames: 36 };
 const OBS_VIDEO = { fps: 25, rw: 480, rh: 270, upW: 960, upH: 540, levels: 32, blocks: 8, ghost: 0.18,
   lumaNoise: 10, blockJitter: 4, chromaShift: 1, stutterGap: [7000, 11000], stutterDur: 500, stutterFps: 20 };
 const OBS_MAPS = [
-  { id: 'nuclear',  name: '동균 원자력 발전소', cams: ['제어실', '원자로 홀', '터빈 홀', '복도'], count: 28, patienceMul: 1.0 },
-  { id: 'hospital', name: '어몽병원',         cams: ['병실', '복도', '수술실', '영안실'],       count: 30, patienceMul: 0.88 },
-  { id: 'school',   name: '청담고등학교',     cams: ['교실', '복도', '체육관', '화장실'],       count: 32, patienceMul: 0.78 }
+  { id: 'nuclear',  name: '동균 원자력 발전소', cams: ['제어실', '원자로 홀', '터빈 홀', '복도'], count: 32, patienceMul: 1.0 },
+  { id: 'hospital', name: '어몽병원',         cams: ['병실', '복도', '수술실', '영안실'],       count: 36, patienceMul: 0.88 },
+  { id: 'school',   name: '청담고등학교',     cams: ['교실', '복도', '체육관', '화장실'],       count: 40, patienceMul: 0.78 }
 ];
-const OBS_TIER_BASE = { 1: 24000, 2: 17000, 3: 12000 };
+const OBS_TIER_BASE = { 1: 26000, 2: 19000, 3: 13500 };
 const OBS_MIN_PATIENCE = 7000;
 const OBS_CLOCK = { startSec: 22 * 3600, endSec: 6 * 3600, rate: 48 }; // 22:00:00 → 06:00:00 (game seconds per real second)
 const OBS_REPORT = { delay: 4000, cdOk: 1500, cdWrong: 9000 };
@@ -61,7 +61,23 @@ const OBS_ANOM = {
     { id: 'nuc_extra_door', tier: 3, cams: [3], kind: 'clone', arg: { prop: 'extraDoor' } },
     { id: 'nuc_floor_open', tier: 3, cams: [1], kind: 'toggle', arg: { prop: 'floorHole', on: true } },
     { id: 'nuc_fig_reactor', tier: 3, cams: [1], kind: 'figure', arg: { prop: 'fig_kim_reactor' } },
-    { id: 'nuc_fig_ctrl2', tier: 3, cams: [0], kind: 'figure', arg: { prop: 'fig_kim_ctrl2' } }
+    { id: 'nuc_fig_ctrl2', tier: 3, cams: [0], kind: 'figure', arg: { prop: 'fig_kim_ctrl2' } },
+    { id: 'nuc_mug_move', tier: 1, cams: [0], kind: 'move', arg: { prop: 'mug_ctrl', pos: [0.4, 0, 0.3] } },
+    { id: 'nuc_fan_spin', tier: 1, cams: [0], kind: 'spin', arg: { prop: 'fan_ctrl', axis: 'z', speed: 2.4 } },
+    { id: 'nuc_book_gone', tier: 1, cams: [0], kind: 'toggle', arg: { prop: 'book_ctrl', on: false } },
+    { id: 'nuc_book_turn', tier: 1, cams: [0], kind: 'move', arg: { prop: 'book_ctrl', rotY: 0.9 } },
+    { id: 'nuc_bin_move', tier: 1, cams: [0], kind: 'move', arg: { prop: 'bin_ctrl', pos: [0.6, 0, 0.35] } },
+    { id: 'nuc_barrel_move', tier: 1, cams: [1], kind: 'move', arg: { prop: 'barrel_hall', pos: [0.75, 0, 0.45] } },
+    { id: 'nuc_crate_turn', tier: 1, cams: [1], kind: 'move', arg: { prop: 'crate_hall', rotY: 0.7 } },
+    { id: 'nuc_toolbox_turn', tier: 1, cams: [2], kind: 'move', arg: { prop: 'toolbox_t', rotY: 1.0 } },
+    { id: 'nuc_mop_turn', tier: 1, cams: [3], kind: 'move', arg: { prop: 'mop', rotY: 0.7 } },
+    { id: 'nuc_box_move', tier: 1, cams: [3], kind: 'move', arg: { prop: 'box_corr', pos: [0.55, 0, 0.3] } },
+    { id: 'nuc_mug_gone', tier: 2, cams: [0], kind: 'toggle', arg: { prop: 'mug_ctrl', on: false } },
+    { id: 'nuc_posterN_slide', tier: 2, cams: [0], kind: 'move', arg: { prop: 'poster_n', pos: [0, -0.25, 0] } },
+    { id: 'nuc_barrel_gone', tier: 2, cams: [1], kind: 'toggle', arg: { prop: 'barrel_hall', on: false } },
+    { id: 'nuc_postK_hall', tier: 2, cams: [1], kind: 'toggle', arg: { prop: 'posterK_hall', on: false } },
+    { id: 'nuc_fanbig_spin', tier: 2, cams: [2], kind: 'spin', arg: { prop: 'fan_big', axis: 'z', speed: 2.0 } },
+    { id: 'nuc_postcorr_gone', tier: 2, cams: [3], kind: 'toggle', arg: { prop: 'poster_corr', on: false } }
   ],
   hospital: [
     { id: 'hos_curtain', tier: 1, cams: [0], kind: 'toggle', arg: { prop: 'curtain', on: false } },
@@ -96,7 +112,23 @@ const OBS_ANOM = {
     { id: 'hos_kim_morgue', tier: 3, cams: [3], kind: 'figure', arg: { prop: 'fig_kim_morgue' } },
     { id: 'hos_window_face', tier: 3, cams: [0], kind: 'figure', arg: { prop: 'fig_window_face' } },
     { id: 'hos_drawerB', tier: 3, cams: [3], kind: 'move', arg: { prop: 'drawerB', pos: [0, 0, 0.42] } },
-    { id: 'hos_kim_corridor2', tier: 3, cams: [1], kind: 'figure', arg: { prop: 'fig_kim_corridor2' } }
+    { id: 'hos_kim_corridor2', tier: 3, cams: [1], kind: 'figure', arg: { prop: 'fig_kim_corridor2' } },
+    { id: 'hos_flower_move', tier: 1, cams: [0], kind: 'move', arg: { prop: 'flower', pos: [0.4, 0, 0.3] } },
+    { id: 'hos_flower_gone', tier: 1, cams: [0], kind: 'toggle', arg: { prop: 'flower', on: false } },
+    { id: 'hos_trayBed_turn', tier: 1, cams: [0], kind: 'move', arg: { prop: 'mealTray', rotY: 0.9 } },
+    { id: 'hos_cart_move', tier: 1, cams: [1], kind: 'move', arg: { prop: 'supplyCart', pos: [0.7, 0, 0.6] } },
+    { id: 'hos_basin_move', tier: 1, cams: [2], kind: 'move', arg: { prop: 'basinStand', pos: [0.5, 0, 0.35] } },
+    { id: 'hos_o2_turn', tier: 1, cams: [2], kind: 'move', arg: { prop: 'o2tank', rotY: 0.8 } },
+    { id: 'hos_clip_move', tier: 1, cams: [3], kind: 'move', arg: { prop: 'clipboard', rotY: 0.8, pos: [0.15, 0, 0.18] } },
+    { id: 'hos_clockWard', tier: 2, cams: [0], kind: 'spin', arg: { prop: 'clockWard', axis: 'z', speed: 1.2 } },
+    { id: 'hos_posterH_slide', tier: 2, cams: [0], kind: 'move', arg: { prop: 'poster_h', pos: [0, -0.25, 0] } },
+    { id: 'hos_cart_gone', tier: 2, cams: [1], kind: 'toggle', arg: { prop: 'supplyCart', on: false } },
+    { id: 'hos_fireBox_gone', tier: 2, cams: [1], kind: 'toggle', arg: { prop: 'fireBox', on: false } },
+    { id: 'hos_hand_corr', tier: 2, cams: [1], kind: 'hand', arg: { prop: 'hand_corr' } },
+    { id: 'hos_posterHc_gone', tier: 2, cams: [1], kind: 'toggle', arg: { prop: 'posterH_corr', on: false } },
+    { id: 'hos_o2_gone', tier: 2, cams: [2], kind: 'toggle', arg: { prop: 'o2tank', on: false } },
+    { id: 'hos_gurney2_move', tier: 2, cams: [3], kind: 'move', arg: { prop: 'gurney2', pos: [0.55, 0, 0.35] } },
+    { id: 'hos_postK_morgue', tier: 2, cams: [3], kind: 'toggle', arg: { prop: 'posterK_morgue', on: false } }
   ],
   school: [
     { id: 'sch_desk_shift', tier: 1, cams: [0], kind: 'move', arg: { prop: 'deskRowC', pos: [0.55, 0, 0] } },
@@ -134,7 +166,23 @@ const OBS_ANOM = {
     { id: 'sch_window_shadow', tier: 3, cams: [0], kind: 'figure', arg: { prop: 'fig_window_shadow' } },
     { id: 'sch_extra_desk', tier: 3, cams: [0], kind: 'clone', arg: { prop: 'extraDesk' } },
     { id: 'sch_fig_window2', tier: 3, cams: [0], kind: 'figure', arg: { prop: 'fig_window_shadow2' } },
-    { id: 'sch_stall2', tier: 3, cams: [3], kind: 'move', arg: { prop: 'stallDoor2', rotY: -1.25 } }
+    { id: 'sch_stall2', tier: 3, cams: [3], kind: 'move', arg: { prop: 'stallDoor2', rotY: -1.25 } },
+    { id: 'sch_globe_move', tier: 1, cams: [0], kind: 'move', arg: { prop: 'globe', pos: [-0.45, 0, 0.2] } },
+    { id: 'sch_globe_gone', tier: 1, cams: [0], kind: 'toggle', arg: { prop: 'globe', on: false } },
+    { id: 'sch_backpack_move', tier: 1, cams: [0], kind: 'move', arg: { prop: 'backpack', pos: [0.45, 0, 0.3] } },
+    { id: 'sch_fountain_gone', tier: 1, cams: [1], kind: 'toggle', arg: { prop: 'fountain', on: false } },
+    { id: 'sch_bin_move', tier: 1, cams: [1], kind: 'move', arg: { prop: 'bin_corr', pos: [0.5, 0, 0.4] } },
+    { id: 'sch_bottles_gone', tier: 1, cams: [2], kind: 'toggle', arg: { prop: 'bottles', on: false } },
+    { id: 'sch_bucket_turn', tier: 1, cams: [3], kind: 'move', arg: { prop: 'bucket_w', rotY: 0.8 } },
+    { id: 'sch_plate_slide', tier: 1, cams: [3], kind: 'move', arg: { prop: 'plate_w', pos: [0, 0.14, 0] } },
+    { id: 'sch_globe_spin', tier: 2, cams: [0], kind: 'spin', arg: { prop: 'globe', axis: 'y', speed: 1.6 } },
+    { id: 'sch_posterS_slide', tier: 2, cams: [0], kind: 'move', arg: { prop: 'poster_s', pos: [0, -0.25, 0] } },
+    { id: 'sch_backpack_gone', tier: 2, cams: [0], kind: 'toggle', arg: { prop: 'backpack', on: false } },
+    { id: 'sch_fountain_move', tier: 2, cams: [1], kind: 'move', arg: { prop: 'fountain', pos: [0.5, 0, 0.5] } },
+    { id: 'sch_posterSc_gone', tier: 2, cams: [1], kind: 'toggle', arg: { prop: 'posterS_corr', on: false } },
+    { id: 'sch_score_swap', tier: 2, cams: [2], kind: 'swap', arg: { mat: 'scoreboard', tex: 'static' } },
+    { id: 'sch_bench_move', tier: 2, cams: [2], kind: 'move', arg: { prop: 'bench_gym', pos: [0.5, 0, 0.45] } },
+    { id: 'sch_soap_gone', tier: 2, cams: [3], kind: 'toggle', arg: { prop: 'soap', on: false } }
   ]
 };
 
@@ -198,15 +246,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = OBS;
 
 
 
-
-
-
-
-
-
-
-
-
 if (typeof document !== 'undefined') (function () {
 'use strict';
 /* ===================== runtime part A: assets, helpers, 3D worlds ===================== */
@@ -240,6 +279,7 @@ function loadModel(id) {
 
 var GENFILES = {
   signN: 'sign_nuclear.png', signH: 'sign_hospital.png', signS: 'sign_school.png',
+  posterN: 'poster_nuclear.png', posterH: 'poster_hospital.png', posterS: 'poster_school.png', posterK: 'poster_kim.png',
   clock_face: 'clock_face.png', blackboard: 'blackboard.png', blackboard_chalk: 'blackboard_chalk.png', notice_kim: 'notice_kim.png',
   static: 'static.png', flatline: 'flatline.png', dark_liquid: 'dark_liquid.png', hazard: 'hazard.png',
   panel_gauges: 'panel_gauges.png', monitor_ui: 'monitor_ui.png', handprint: 'handprint.png',
@@ -463,6 +503,18 @@ function buildNuclear() {
   B(r0.grp, 0.62, 0.8, 0.05, TM(null, { color: 0x2a2420, rough: 0.6 }), -2.45, 2.15, r0.zb + 0.03);
   P(r0.grp, 0.5, 0.64, photoMat, -2.45, 2.15, r0.zb + 0.065, 0, 0, 0);
   addFig(w, r0.grp, 'fig_kim_ctrl2', 'g_kim_fig', 0.6, 1.7, 1.95, 1.05, r0.zb + 0.3, -0.2, 0.85);
+  var mug = G(r0.grp, 0.95, 1.0, -2.1); REG(w, 'mug_ctrl', mug);
+  C(mug, 0.05, 0.045, 0.1, 12, TM(null, { color: 0xe8e2d2, rough: 0.35 }), 0, 0.02, 0);
+  C(mug, 0.054, 0.054, 0.012, 12, TM(null, { color: 0x6a3b2a, rough: 0.5 }), 0, 0.0, 0);
+  var fanC = G(r0.grp, -1.25, 1.27, -2.25); REG(w, 'fan_ctrl', fanC);
+  var fc = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.018, 8, 20), TM(null, { color: 0x9aa2a8, metal: 0.5, rough: 0.4 })); fanC.add(fc);
+  for (var fb = 0; fb < 4; fb++) { var fbl = B(fanC, 0.05, 0.14, 0.01, TM(null, { color: 0xbfc7cc, metal: 0.3 }), 0, 0, 0); fbl.rotation.z = fb * Math.PI / 2; fbl.translateY(0.07); }
+  C(fanC, 0.015, 0.02, 0.16, 8, TM(null, { color: 0x6f777c, metal: 0.5 }), 0, -0.2, 0);
+  B(r0.grp, 0.22, 0.03, 0.14, TM(null, { color: 0x4a5055, metal: 0.4 }), -1.25, 0.98, -2.25);
+  var pn = P(r0.grp, 0.6, 0.83, TM('g_posterN', { rough: 0.8 }), 1.55, 2.18, r0.zb + 0.035, 0, 0, 0); REG(w, 'poster_n', pn);
+  var binC = C(r0.grp, 0.16, 0.13, 0.34, 14, TM(null, { color: 0x3c444b, metal: 0.3, rough: 0.6 }), 2.95, 0.17, 0.6); REG(w, 'bin_ctrl', binC);
+  var bkC = G(r0.grp, -1.5, 0.99, -2.05); REG(w, 'book_ctrl', bkC);
+  B(bkC, 0.32, 0.045, 0.23, TM(null, { color: 0x26456e, rough: 0.65 }), 0, 0, 0, 0.2); B(bkC, 0.3, 0.02, 0.21, TM(null, { color: 0xe3ddc8, rough: 0.9 }), 0.01, 0.03, 0, 0.2);
   // extras: cabinets, pipes, vent, hazard strip, lamp
   B(r0.grp, 1.3, 2.0, 0.45, TM('metal_plates', { rough: 0.55, metal: 0.3 }), 3.6, 1.0, -1.2);
   B(r0.grp, 1.4, 0.06, 0.5, TM('dark_floor', { rough: 0.5 }), 3.6, 2.02, -1.2);
@@ -503,6 +555,15 @@ function buildNuclear() {
   B(valve, 0.035, 0.4, 0.035, TM(null, { color: 0x9a2a20, metal: 0.4 }), 0, 0, 0.01);
   C(valve, 0.05, 0.05, 0.06, 10, TM(null, { color: 0x333a3e, metal: 0.5 }), 0, 0, -0.02);
   addHand(w, r1.grp, 'hand_reactor', 4.43, 1.7, -0.9, -Math.PI / 2, 0, 1.25);
+  var bar = G(r1.grp, -2.85, 0, -1.7); REG(w, 'barrel_hall', bar);
+  C(bar, 0.27, 0.27, 0.72, 16, TM(null, { color: 0xd8a21c, rough: 0.55 }), 0, 0.38, 0);
+  C(bar, 0.275, 0.275, 0.16, 16, TM('g_hazard', { rough: 0.75 }), 0, 0.5, 0);
+  C(bar, 0.28, 0.28, 0.03, 16, TM(null, { color: 0x2a2a2a, metal: 0.4 }), 0, 0.76, 0);
+  var crt = G(r1.grp, 2.6, 0, -1.55); REG(w, 'crate_hall', crt);
+  B(crt, 0.68, 0.66, 0.68, TM('plaster', { rough: 0.85, color: 0xb99a6a }), 0, 0.33, 0);
+  B(crt, 0.72, 0.06, 0.72, TM('plaster', { rough: 0.85, color: 0x9c7c4e }), 0, 0.67, 0);
+  B(crt, 0.1, 0.68, 0.7, TM(null, { color: 0x7a6038, rough: 0.8 }), 0, 0.34, 0); B(crt, 0.7, 0.68, 0.1, TM(null, { color: 0x7a6038, rough: 0.8 }), 0, 0.34, 0);
+  var pkH = P(r1.grp, 0.5, 0.7, TM('g_posterK', { rough: 0.8 }), -3.7, 2.05, r1.zb + 0.04, 0, 0, 0); REG(w, 'posterK_hall', pkH);
   for (var si = 0; si < 5; si++) B(r1.grp, 1.2, 0.1, 0.32, TM('metal_plates', { rough: 0.55, metal: 0.3 }), -4.0, 0.25 + si * 0.42, -0.4 - si * 0.26);
   // hazard floor stripe + railing posts foreground
   P(r1.grp, 7.4, 0.34, TM('g_hazard', { rough: 0.85 }), 0, 0.014, 0.6, -Math.PI / 2, 0, 0);
@@ -547,6 +608,20 @@ function buildNuclear() {
   for (var gi2 = 0; gi2 < 2; gi2++) { var wheel = G(r2.grp, 3.4 + gi2 * 0.7, 1.3, -0.2); wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 18), TM(null, { color: 0xa02a22, metal: 0.4, rough: 0.5 }))); wheel.rotation.y = 0.3; }
   useModel('hanging_industrial_lamp', r2.grp, -1.5, 3.72, -1.2, 0.5, 1.1, true);
   useModel('hanging_industrial_lamp', r2.grp, 1.8, 3.72, -1.8, -0.4, 1.1, true);
+  var bkt = C(r2.grp, 0.17, 0.14, 0.32, 14, TM(null, { color: 0x5c6a72, metal: 0.3, rough: 0.6 }), -1.05, 0.16, -0.85); REG(w, 'bucket_t', bkt);
+  var tbx = G(r2.grp, 1.45, 0, -1.65); REG(w, 'toolbox_t', tbx);
+  B(tbx, 0.5, 0.26, 0.3, TM(null, { color: 0xb03024, metal: 0.2, rough: 0.5 }), 0, 0.13, 0);
+  B(tbx, 0.52, 0.03, 0.32, TM(null, { color: 0x8a2219, rough: 0.5 }), 0, 0.27, 0);
+  B(tbx, 0.26, 0.04, 0.04, TM(null, { color: 0x2a2e31, metal: 0.5 }), 0, 0.31, 0);
+  C(r2.grp, 0.045, 0.06, 0.95, 10, TM(null, { color: 0x4a5156, metal: 0.4 }), -2.55, 0.47, -1.55);
+  B(r2.grp, 0.5, 0.05, 0.4, TM(null, { color: 0x3a4045, metal: 0.4 }), -2.55, 0.03, -1.55);
+  var fbig = G(r2.grp, -2.55, 1.22, -1.55); REG(w, 'fan_big', fbig);
+  var fbc = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 8, 26), TM(null, { color: 0x9aa2a8, metal: 0.5, rough: 0.4 })); fbig.add(fbc);
+  for (var fg = 0; fg < 4; fg++) B(fbig, 0.03, 0.78, 0.02, TM(null, { color: 0x7a8288, metal: 0.4 }), 0, 0, 0, 0).rotation.z = fg * Math.PI / 4 + 0.2;
+  for (var fq = 0; fq < 3; fq++) { var fqb = B(fbig, 0.16, 0.42, 0.012, TM(null, { color: 0xc4ccd0, metal: 0.2 }), 0, 0, 0); fqb.rotation.z = fq * Math.PI * 2 / 3; fqb.translateY(0.18); }
+  var cst = G(r2.grp, 2.15, 0, -2.0); REG(w, 'cone_stack', cst);
+  for (var cs = 0; cs < 3; cs++) { var cc2 = C(cst, 0.03, 0.2, 0.52, 12, TM(null, { color: cs === 1 ? 0xd8571a : 0xe0621c, rough: 0.6 }), -0.28 + cs * 0.28, 0.27, (cs % 2) * 0.12); }
+  B(cst, 1.0, 0.04, 0.34, TM(null, { color: 0x3a3f43, rough: 0.7 }), 0, 0.02, 0.06);
   P(r2.grp, 2.2, 1.1, TM('g_monitor_ui', { rough: 0.4, emissive: 0x0a1a26, ei: 0.7 }), 3.5, 2.5, r2.zb + 0.05, 0, 0, 0);
   // ---------------- CAM 3: 복도 ----------------
   var r3 = room(w, 3, { W: 4.4, D: 13, H: 2.9, floor: 'linoleum', wall: 'plaster', wallTint: 0xb0b3b8, lights: [[0, 2.7, -1.2, 0xffe2bc, 0.8, 12], [0, 2.7, -6.6, 0xffd9a8, 0.7, 12]] });
@@ -576,6 +651,15 @@ function buildNuclear() {
   useModel('hanging_industrial_lamp', r3.grp, 0, 2.84, -5.4, 0.3, 0.9, true);
   extBox(w, r3, -1.9, -0.2);
   var cc = useModel('ArmChair_01', r3.grp, 1.15, 0, -4.6, 1.3, 0.92); cc.visible = false; REG(w, 'chair_corr', cc);
+  var bxC = G(r3.grp, -1.55, 0, -3.0); REG(w, 'box_corr', bxC);
+  B(bxC, 0.56, 0.5, 0.56, TM('plaster', { rough: 0.9, color: 0xbfa27a }), 0, 0.25, 0);
+  B(bxC, 0.42, 0.36, 0.42, TM('plaster', { rough: 0.9, color: 0xa88a60 }), 0.05, 0.69, 0.02, 0.25);
+  B(bxC, 0.58, 0.05, 0.58, TM(null, { color: 0x8a7a5a, rough: 0.8 }), 0, 0.51, 0);
+  var mopG = G(r3.grp, -1.45, 0, -6.9); REG(w, 'mop', mopG);
+  C(mopG, 0.17, 0.14, 0.32, 14, TM(null, { color: 0xd8b21c, metal: 0.2, rough: 0.6 }), 0, 0.16, 0);
+  C(mopG, 0.02, 0.02, 1.25, 8, TM(null, { color: 0xb99a6a, rough: 0.8 }), 0.05, 0.66, 0.08);
+  B(mopG, 0.26, 0.06, 0.16, TM(null, { color: 0xdcd6c4, rough: 0.95 }), 0.05, 0.05, 0.08);
+  var pcr = P(r3.grp, 0.6, 0.83, TM('g_posterK', { rough: 0.85 }), 2.14, 1.65, -4.7, 0, -Math.PI / 2, 0); REG(w, 'poster_corr', pcr);
   B(r3.grp, 0.5, 0.6, 0.4, TM('metal_plates', { rough: 0.55, metal: 0.3 }), 1.8, 0.3, -3.2);
   addFig(w, r3.grp, 'fig_kim_corridor', 'g_kim_fig', 0.6, 1.75, 0.1, 0.95, -11.4, 0, 0.65);
   w.note = 'nuclear';
@@ -637,9 +721,19 @@ function buildHospital() {
   B(r0.grp, 0.5, 0.04, 0.45, TM(null, { color: 0x9c8a66 }), -3.15, 0.56, -2.9);
   B(r0.grp, 0.42, 0.3, 0.08, TM(null, { color: 0x0c1114 }), 0.35, 1.55, r0.zb + 0.07);
   P(r0.grp, 0.36, 0.24, TM('g_monitor_ui', { rough: 0.35, emissive: 0x0a2330, ei: 0.9 }), 0.35, 1.55, r0.zb + 0.115, 0, 0, 0);
-  clockOnWall(w, r0, -0.5, 2.72, r0.zb + 0.035, null);
+  clockOnWall(w, r0, -0.5, 2.72, r0.zb + 0.035, 'clockWard');
   wallPipe(r0, -4.4, 4.4, 0.95, r0.zb + 0.07, TM(null, { color: 0xb7c2c0, rough: 0.5, metal: 0.2 }));
   B(r0.grp, 0.9, 2.0, 0.06, TM('plaster', { rough: 0.8, color: 0x9fb8b6 }), 4.1, 1.0, -1.2, -Math.PI / 2);
+  B(r0.grp, 0.44, 0.55, 0.4, TM('plaster', { rough: 0.7, color: 0xc9c3b2 }), 0.3, 0.28, -2.95);
+  B(r0.grp, 0.48, 0.04, 0.44, TM(null, { color: 0x9c8a66 }), 0.3, 0.56, -2.95);
+  var flw = G(r0.grp, 0.3, 0.58, -2.95); REG(w, 'flower', flw);
+  C(flw, 0.055, 0.045, 0.16, 12, TM(null, { color: 0xc9d6d8, rough: 0.25 }), 0, 0.08, 0);
+  C(flw, 0.01, 0.01, 0.24, 6, TM(null, { color: 0x3f7a45, rough: 0.8 }), 0, 0.26, 0);
+  S(flw, 0.05, TM(null, { color: 0xd85a6a, rough: 0.7 }), 0.07, 0.38, 0.02); S(flw, 0.045, TM(null, { color: 0xe6c85a, rough: 0.7 }), -0.06, 0.36, -0.02); S(flw, 0.04, TM(null, { color: 0xd85a6a, rough: 0.7 }), 0.0, 0.42, -0.03);
+  var ph = P(r0.grp, 0.6, 0.83, TM('g_posterH', { rough: 0.8 }), -1.35, 2.25, r0.zb + 0.035, 0, 0, 0); REG(w, 'poster_h', ph);
+  var mt = G(r0.grp, 1.6, 0.64, -1.62); REG(w, 'mealTray', mt);
+  B(mt, 0.46, 0.03, 0.32, TM(null, { color: 0x7f8d94, metal: 0.45, rough: 0.35 }), 0, 0, 0);
+  C(mt, 0.11, 0.1, 0.025, 14, TM(null, { color: 0xe8ecea, rough: 0.3 }), -0.08, 0.025, 0); C(mt, 0.045, 0.04, 0.09, 12, TM(null, { color: 0xd8813a, rough: 0.4 }), 0.14, 0.06, 0.06);
   // ---------------- CAM 1: 복도 ----------------
   var r1 = room(w, 1, { W: 4.8, D: 13, H: 3.0, floor: 'tiles_hospital', wall: 'plaster', wallTint: 0xbfcfcc, lights: [[0, 2.8, -1.4, 0xe6f2ff, 0.85, 12], [0, 2.8, -6.8, 0xdfeeff, 0.7, 12]] });
   sign(w, r1, 'g_signH', 1);
@@ -660,6 +754,16 @@ function buildHospital() {
   B(r1.grp, 0.08, 0.78, 1.28, TM(null, { color: 0x15181c }), -2.36, 2.0, -4.4);
   addFig(w, r1.grp, 'fig_kim_corridor', 'g_kim_fig', 0.62, 1.8, 0.25, 0.95, -10.6, 0, 0.72);
   addFig(w, r1.grp, 'fig_kim_corridor2', 'g_kim_fig', 0.6, 1.75, -1.35, 0.92, -9.3, 0.05, 0.6);
+  var scart = G(r1.grp, 1.8, 0, -4.3); REG(w, 'supplyCart', scart);
+  B(scart, 0.55, 0.62, 0.45, TM('metal_plates', { rough: 0.45, metal: 0.4 }), 0, 0.5, 0);
+  B(scart, 0.5, 0.2, 0.4, TM(null, { color: 0xd6d2c4, rough: 0.85 }), 0, 0.92, 0);
+  for (var sw = 0; sw < 4; sw++) C(scart, 0.05, 0.05, 0.04, 8, TM(null, { color: 0x2c3134, rough: 0.8 }), (sw % 2 ? 0.2 : -0.2), 0.05, sw < 2 ? 0.16 : -0.16);
+  C(scart, 0.02, 0.02, 0.5, 6, TM(null, { color: 0x8a9296, metal: 0.5 }), 0.32, 0.86, -0.1);
+  var fbH = G(r1.grp, -2.33, 1.4, -3.4); REG(w, 'fireBox', fbH);
+  B(fbH, 0.08, 0.68, 0.52, TM(null, { color: 0xb0241c, rough: 0.5 }), 0, 0, 0);
+  P(fbH, 0.34, 0.34, TM(null, { color: 0xf0ece0, rough: 0.6 }), 0.045, 0.08, 0, 0, Math.PI / 2, 0);
+  addHand(w, r1.grp, 'hand_corr', -2.32, 1.62, -2.6, Math.PI / 2, 0, 1.0);
+  var phc = P(r1.grp, 0.6, 0.83, TM('g_posterH', { rough: 0.85 }), -2.32, 1.78, -2.4, 0, Math.PI / 2, 0); REG(w, 'posterH_corr', phc);
   P(r1.grp, 4.8, 0.3, TM('g_hazard', { rough: 0.85 }), 0, 0.016, 1.0, -Math.PI / 2, 0, 0);
   P(r1.grp, 0.7, 0.3, new THREE.MeshBasicMaterial({ color: 0x1a8a50 }), 0, 2.5, r1.zb + 0.06, 0, 0, 0);
   useModel('metal_stool_01', r1.grp, 1.9, 0, -5.4, 0.2, 1.0);
@@ -702,6 +806,17 @@ function buildHospital() {
   clockOnWall(w, r2, -2.95, 2.78, r2.zb + 0.035, 'clockHands');
   var hce = useModel('plastic_monobloc_chair_01', r2.grp, -2.0, 0, -2.55, 0.5, 1.0); hce.visible = false; REG(w, 'chair_extra', hce);
   P(r2.grp, 4.0, 0.3, TM('g_hazard', { rough: 0.85 }), 0, 0.016, 0.9, -Math.PI / 2, 0, 0);
+  var bsn = G(r2.grp, -2.5, 0, -1.55); REG(w, 'basinStand', bsn);
+  C(bsn, 0.025, 0.03, 0.85, 10, TM(null, { color: 0x9aa4a8, metal: 0.6, rough: 0.35 }), 0, 0.43, 0);
+  C(bsn, 0.3, 0.26, 0.12, 16, TM(null, { color: 0xc9d2d4, metal: 0.4, rough: 0.35 }), 0, 0.9, 0);
+  C(bsn, 0.3, 0.3, 0.03, 16, TM(null, { color: 0x7c2a22, rough: 0.5 }), 0, 0.98, 0);
+  for (var bw = 0; bw < 3; bw++) C(bsn, 0.03, 0.03, 0.06, 8, TM(null, { color: 0x9aa4a8, metal: 0.5 }), 0, 0.03, 0);
+  var o2 = G(r2.grp, -1.35, 0, -2.5); REG(w, 'o2tank', o2);
+  C(o2, 0.14, 0.14, 0.82, 16, TM(null, { color: 0x2f7a52, metal: 0.4, rough: 0.45 }), 0, 0.45, 0);
+  S(o2, 0.14, TM(null, { color: 0x2f7a52, metal: 0.4, rough: 0.45 }), 0, 0.86, 0).scale.y = 0.6;
+  C(o2, 0.035, 0.035, 0.12, 8, TM(null, { color: 0xb8c0c4, metal: 0.7 }), 0, 0.96, 0);
+  C(o2, 0.06, 0.06, 0.05, 12, TM(null, { color: 0xd8dde0, metal: 0.5 }), 0.11, 0.92, 0).rotation.z = Math.PI / 2;
+  var bktO = C(r2.grp, 0.17, 0.14, 0.3, 14, TM(null, { color: 0xd8b21c, rough: 0.6 }), -0.95, 0.15, -1.05); REG(w, 'bucketOr', bktO);
   // ---------------- CAM 3: 영안실 ----------------
   var r3 = room(w, 3, { floor: 'tiles_hospital', wall: 'plaster', wallTint: 0x9aa6ac, lights: [[-1.5, 2.95, -1.4, 0xa9c2e6, 0.85, 13], [1.6, 2.95, -2.4, 0x9cb8de, 0.6, 13]] });
   sign(w, r3, 'g_signH', 3);
@@ -739,6 +854,14 @@ function buildHospital() {
   B(r3.grp, 0.46, 0.05, 0.46, TM(null, { color: 0x39454b, metal: 0.3 }), 2.9, 0.5, -1.2);
   P(r3.grp, 0.3, 0.2, TM('g_hazard', { rough: 0.8 }), 2.9, 0.36, -0.993, 0, 0, 0);
   clockOnWall(w, r3, 2.9, 2.5, r3.zb + 0.035, null);
+  var clp = B(r3.grp, 0.38, 0.03, 0.28, TM(null, { color: 0xc9a25a, rough: 0.6 }), -1.75, 0.845, -2.3, 0.3); REG(w, 'clipboard', clp);
+  B(clp, 0.26, 0.012, 0.19, TM(null, { color: 0xf4f0e0, rough: 0.9 }), 0, 0.022, 0); B(clp, 0.09, 0.03, 0.04, TM(null, { color: 0x9aa2a6, metal: 0.6 }), 0, 0.03, -0.1);
+  var g2 = G(r3.grp, 1.72, 0, -1.95); REG(w, 'gurney2', g2);
+  B(g2, 0.72, 0.07, 1.85, TM('metal_plates', { rough: 0.45, metal: 0.5 }), 0, 0.62, 0);
+  B(g2, 0.68, 0.13, 1.75, TM(null, { color: 0xc6d2d4, rough: 0.92 }), 0, 0.73, 0);
+  B(g2, 0.46, 0.14, 0.3, TM(null, { color: 0xe0e8e6, rough: 0.95 }), 0, 0.84, -0.68);
+  [[-0.3, -0.8], [0.3, -0.8], [-0.3, 0.8], [0.3, 0.8]].forEach(function (p) { C(g2, 0.024, 0.024, 0.58, 8, TM(null, { color: 0x9aa4a8, metal: 0.6 }), p[0], 0.29, p[1]); });
+  var pkM = P(r3.grp, 0.5, 0.7, TM('g_posterK', { rough: 0.8 }), -2.95, 1.9, r3.zb + 0.04, 0, 0, 0); REG(w, 'posterK_morgue', pkM);
   P(r3.grp, 5.0, 0.3, TM('g_hazard', { rough: 0.85 }), 0, 0.016, 0.6, -Math.PI / 2, 0, 0);
   // fluorescent fixture foreground
   B(r3.grp, 1.2, 0.07, 0.18, new THREE.MeshStandardMaterial({ color: 0x22262e, emissive: 0xbfd8ff, emissiveIntensity: 0.8 }), 0, 2.85, -0.4);
@@ -812,6 +935,16 @@ function buildSchool() {
   B(r0.grp, 0.9, 0.4, 0.4, TM('metal_plates', { rough: 0.55, metal: 0.3 }), -3.7, 0.2, 1.6);
   P(r0.grp, 6.0, 0.3, TM('g_hazard', { rough: 0.85 }), 0, 0.016, 1.7, -Math.PI / 2, 0, 0);
   B(r0.grp, 0.1, 2.15, 0.95, TM('plaster', { rough: 0.75, color: 0x8f7a5f }), -4.42, 1.07, 1.9);
+  var globe = G(r0.grp, 2.2, 0.79, -3.05); REG(w, 'globe', globe);
+  C(globe, 0.07, 0.09, 0.03, 14, TM(null, { color: 0x4a3a2a, rough: 0.6 }), 0, 0.015, 0);
+  C(globe, 0.015, 0.02, 0.1, 8, TM(null, { color: 0x8a6a3a, rough: 0.5 }), 0, 0.08, 0);
+  var gs = S(globe, 0.14, TM(null, { color: 0x2f6a9e, rough: 0.55 }), 0, 0.26, 0); gs.rotation.z = 0.35;
+  P(globe, 0.16, 0.05, TM(null, { color: 0x4f8a4a, rough: 0.7 }), 0.02, 0.27, 0.135, 0, 0, 0.3);
+  var ps = P(r0.grp, 0.6, 0.83, TM('g_posterS', { rough: 0.85 }), -4.4, 1.78, -2.8, 0, Math.PI / 2, 0); REG(w, 'poster_s', ps);
+  var bp = G(r0.grp, 0.85, 0.46, -0.78); REG(w, 'backpack', bp);
+  B(bp, 0.32, 0.42, 0.2, TM(null, { color: 0x2c3f66, rough: 0.85 }), 0, 0.21, 0);
+  B(bp, 0.26, 0.16, 0.06, TM(null, { color: 0x24334f, rough: 0.85 }), 0, 0.16, 0.13);
+  B(bp, 0.06, 0.3, 0.03, TM(null, { color: 0x1c263c, rough: 0.8 }), -0.11, 0.24, 0.115); B(bp, 0.06, 0.3, 0.03, TM(null, { color: 0x1c263c, rough: 0.8 }), 0.11, 0.24, 0.115);
   // ---------------- CAM 1: 복도 ----------------
   var r1 = room(w, 1, { W: 4.8, D: 13, H: 3.0, floor: 'linoleum', wall: 'plaster', wallTint: 0xc7c0ac, lights: [[0, 2.8, -1.4, 0xfff0d8, 0.85, 12], [0, 2.8, -6.8, 0xffe9c8, 0.7, 12]] });
   sign(w, r1, 'g_signS', 1);
@@ -847,6 +980,13 @@ function buildSchool() {
   P(r1.grp, 4.8, 0.3, TM('g_hazard', { rough: 0.85 }), 0, 0.016, 1.1, -Math.PI / 2, 0, 0);
   P(r1.grp, 0.7, 0.3, new THREE.MeshBasicMaterial({ color: 0x1a8a50 }), 0, 2.5, r1.zb + 0.06, 0, 0, 0);
   for (var dw = 0; dw < 3; dw++) P(r1.grp, 0.9, 1.3, new THREE.MeshStandardMaterial({ color: 0x101c30, emissive: 0x16294a, emissiveIntensity: 0.6 }), 2.42, 1.75, -1.4 - dw * 3.2, 0, -Math.PI / 2, 0);
+  var fnt = G(r1.grp, -2.05, 0, -4.6); REG(w, 'fountain', fnt);
+  B(fnt, 0.42, 0.86, 0.46, TM('metal_plates', { rough: 0.5, metal: 0.4, color: 0xb7c0c4 }), 0, 0.43, 0);
+  C(fnt, 0.25, 0.2, 0.08, 14, TM(null, { color: 0xd2dadc, rough: 0.3 }), 0.12, 0.9, 0);
+  C(fnt, 0.025, 0.025, 0.14, 8, TM(null, { color: 0x9aa2a6, metal: 0.7 }), 0.18, 0.98, -0.05);
+  B(fnt, 0.06, 0.2, 0.04, TM(null, { color: 0xd2542a, rough: 0.5 }), 0.26, 1.0, 0.06);
+  var psc = P(r1.grp, 0.6, 0.83, TM('g_posterS', { rough: 0.85 }), 2.31, 1.8, -3.9, 0, -Math.PI / 2, 0); REG(w, 'posterS_corr', psc);
+  var bc = C(r1.grp, 0.17, 0.14, 0.42, 14, TM(null, { color: 0x4a5a52, metal: 0.25, rough: 0.6 }), 1.35, 0.21, -3.6); REG(w, 'bin_corr', bc);
   // ---------------- CAM 2: 체육관 ----------------
   var r2 = room(w, 2, { W: 12, D: 13, H: 5.6, floor: 'wood_floor', wall: 'plaster', wallTint: 0xb9b3a2, lights: [[-3.0, 5.2, -2.0, 0xfff2da, 0.9, 22], [3.0, 5.2, -2.0, 0xfff0d2, 0.9, 22], [0, 5.2, -7.0, 0xffeccb, 0.8, 20], [0, 5.2, 0.5, 0xfff3dd, 0.7, 18]] });
   sign(w, r2, 'g_signS', 2);
@@ -893,6 +1033,17 @@ function buildSchool() {
   B(r2.grp, 0.18, 0.08, 4.0, new THREE.MeshStandardMaterial({ color: 0x20242c, emissive: 0xfff0d6, emissiveIntensity: 0.9, roughness: 0.5 }), 0, 5.5, -3.6);
   B(r2.grp, 0.18, 0.08, 4.0, new THREE.MeshStandardMaterial({ color: 0x20242c, emissive: 0xfff0d6, emissiveIntensity: 0.8, roughness: 0.5 }), -3.2, 5.5, -1.0, 0.5);
   B(r2.grp, 0.18, 0.08, 4.0, new THREE.MeshStandardMaterial({ color: 0x20242c, emissive: 0xfff0d6, emissiveIntensity: 0.8, roughness: 0.5 }), 3.2, 5.5, -6.6, -0.4);
+  var sbMat = swappable(w, 'scoreboard', new THREE.MeshLambertMaterial({ map: TEX.g_monitor_ui, color: 0x9aa4a8 }), TEX.g_monitor_ui);
+  B(r2.grp, 2.1, 0.95, 0.08, TM(null, { color: 0x15181c }), 0, 4.05, r2.zb + 0.07);
+  var sb = P(r2.grp, 1.92, 0.8, sbMat, 0, 4.05, r2.zb + 0.12, 0, 0, 0); REG(w, 'scoreboard', sb);
+  var bng = G(r2.grp, 2.6, 0, -5.6); REG(w, 'bench_gym', bng);
+  B(bng, 1.6, 0.07, 0.42, TM('wood_floor', { rough: 0.75, color: 0x8a6a44 }), 0, 0.4, 0);
+  B(bng, 0.08, 0.4, 0.38, TM(null, { color: 0x5a5f63, metal: 0.4 }), -0.65, 0.2, 0); B(bng, 0.08, 0.4, 0.38, TM(null, { color: 0x5a5f63, metal: 0.4 }), 0.65, 0.2, 0);
+  var btl = G(r2.grp, 2.35, 0.44, -5.6); REG(w, 'bottles', btl);
+  C(btl, 0.045, 0.045, 0.22, 10, TM(null, { color: 0x5a9ac4, rough: 0.25, transparent: true, opacity: 0.75 }), 0, 0.11, 0);
+  C(btl, 0.02, 0.025, 0.05, 8, TM(null, { color: 0xd8e2e6, rough: 0.4 }), 0, 0.245, 0);
+  C(btl, 0.045, 0.045, 0.22, 10, TM(null, { color: 0xc45a5a, rough: 0.25, transparent: true, opacity: 0.75 }), 0.16, 0.11, 0.1);
+  C(btl, 0.02, 0.025, 0.05, 8, TM(null, { color: 0xd8e2e6, rough: 0.4 }), 0.16, 0.245, 0.1);
   // ---------------- CAM 3: 화장실 ----------------
   var r3 = room(w, 3, { floor: 'tiles_hospital', wall: 'plaster', wallTint: 0x8fa2a0, H: 3.0, lights: [[-1.0, 2.85, -1.2, 0xe2f4f6, 0.5, 12], [1.6, 2.85, -2.6, 0xd8eef2, 0.32, 12]] });
   sign(w, r3, 'g_signS', 3);
@@ -935,6 +1086,15 @@ function buildSchool() {
   var sd2 = G(r3.grp, 2.35, 0, -2.86); REG(w, 'stallDoor2', sd2);
   B(sd2, 0.62, 1.85, 0.05, TM(null, { color: 0x879492, rough: 0.7 }), -0.31, 1.05, 0);
   B(sd2, 0.05, 0.08, 0.07, TM(null, { color: 0x2a2f31, metal: 0.5 }), -0.56, 1.05, 0.05);
+  var so = G(r3.grp, -2.86, 0, -3.3); REG(w, 'soap', so);
+  B(so, 0.1, 0.24, 0.16, TM(null, { color: 0xe0e6e6, rough: 0.4 }), 0, 1.25, 0);
+  B(so, 0.14, 0.05, 0.05, TM(null, { color: 0x8a969a, metal: 0.4 }), 0.08, 1.15, 0);
+  var bktW = G(r3.grp, 1.55, 0, -2.2); REG(w, 'bucket_w', bktW);
+  C(bktW, 0.18, 0.15, 0.34, 14, TM(null, { color: 0xd8b21c, metal: 0.2, rough: 0.6 }), 0, 0.17, 0);
+  C(bktW, 0.022, 0.022, 1.2, 8, TM(null, { color: 0xb99a6a, rough: 0.8 }), 0.06, 0.65, 0.02);
+  B(bktW, 0.26, 0.07, 0.18, TM(null, { color: 0xd4d8d2, rough: 0.95 }), 0.06, 0.09, 0.02);
+  var pwt = P(r3.grp, 0.9, 0.24, TM('g_plate_school_3', { rough: 0.7 }), 0.3, 2.05, r3.zb + 0.035, 0, 0, 0); REG(w, 'plate_w', pwt);
+  clockOnWall(w, r3, -0.95, 2.55, r3.zb + 0.035, 'clockW');
   w.note = 'school';
   return finProps(w);
 }
