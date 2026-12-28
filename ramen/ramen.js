@@ -390,10 +390,28 @@ if (typeof document !== 'undefined') (function () {
   }
 
   // ---------------- drawing: icons/faces ----------------
+  function heartBeat(t) {
+    var ph = ((t % 860) + 860) % 860 / 860;
+    var a = Math.exp(-Math.pow((ph - 0.10) / 0.055, 2));
+    var b = 0.62 * Math.exp(-Math.pow((ph - 0.30) / 0.07, 2));
+    return Math.min(1, a + b);
+  }
   function drawIcon(g2, name, cx, cy, size, alpha) {
     var im = A.img[name];
     g2.save();
     if (alpha != null) g2.globalAlpha = alpha;
+    if (name === 'ph_heart') {
+      var tm = (S && S.animT != null) ? S.animT : performance.now();
+      var beat = heartBeat(tm);
+      var sc = 1 + 0.15 * beat;
+      var gr = g2.createRadialGradient(cx, cy, size * 0.16, cx, cy, size * 0.8);
+      gr.addColorStop(0, 'rgba(255,64,52,' + (0.3 + 0.45 * beat).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(255,64,52,0)');
+      g2.fillStyle = gr; g2.beginPath(); g2.arc(cx, cy, size * 0.8, 0, Math.PI * 2); g2.fill();
+      if (im) g2.drawImage(im, cx - size * sc / 2, cy - size * sc / 2, size * sc, size * sc);
+      g2.restore();
+      return;
+    }
     if (im) g2.drawImage(im, cx - size / 2, cy - size / 2, size, size);
     else {
       g2.fillStyle = '#d9b38c'; ell(g2, cx, cy, size * 0.4, size * 0.4); g2.fill();
