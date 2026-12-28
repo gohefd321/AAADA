@@ -1,0 +1,2 @@
+html,body{margin:0;height:100%;background:#120c08;overflow:hidden}
+#rmc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;touch-action:none;background:#120c08;cursor:pointer}
