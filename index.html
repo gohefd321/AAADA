@@ -1469,7 +1469,7 @@ function bump(){
 }
 function fire(){
  if(used||document.hidden)return;
- if((hall&&hall.open)||document.getElementById('ryTake2')?.classList?.contains('on')||document.getElementById('ryRamen')?.classList?.contains('on')){arm();return}
+ if((hall&&hall.open)||document.getElementById('ryTake2')?.classList?.contains('on')||document.getElementById('ryRamen')?.classList?.contains('on')||document.getElementById('ryObs')?.classList?.contains('on')){arm();return}
  used=true;
  run();
 }
@@ -2341,7 +2341,7 @@ if (typeof document !== 'undefined') (function () {
   }
   function busy() {
     const md = document.getElementById('md'), hall = document.getElementById('ryNight'), third = document.getElementById('ryThird');
-    return (hall && hall.open) || (third && third.classList.contains('on')) || (md && !md.hidden) || ov.classList.contains('on') || (document.getElementById('ryRamen') && document.getElementById('ryRamen').classList.contains('on'));
+    return (hall && hall.open) || (third && third.classList.contains('on')) || (md && !md.hidden) || ov.classList.contains('on') || (document.getElementById('ryRamen') && document.getElementById('ryRamen').classList.contains('on')) || (document.getElementById('ryObs') && document.getElementById('ryObs').classList.contains('on'));
   }
   function watchCode(e) {
     if (busy() || !/^[0-9]$/.test(e.key)) return;
@@ -2619,7 +2619,7 @@ body.seen5 footer::after{content:'🍜';margin-left:6px}
   function busy() {
     var md = document.getElementById('md'), hall = document.getElementById('ryNight'), third = document.getElementById('ryThird');
     return (hall && hall.open) || (third && third.classList.contains('on')) || (md && !md.hidden) ||
-      document.getElementById('ryTake2')?.classList?.contains('on') || (ov && ov.classList.contains('on'));
+      document.getElementById('ryTake2')?.classList?.contains('on') || (document.getElementById('ryObs')?.classList?.contains('on')) || (ov && ov.classList.contains('on'));
   }
   function close() {
     if (!ov) return;
@@ -2674,4 +2674,70 @@ body.seen5 footer::after{content:'🍜';margin-left:6px}
 })();
 </script>
 <!--RM:END-->
+<!--OB:START-->
+<style>
+#ryObs{position:fixed;inset:0;z-index:2147483001;background:#000;display:none}
+#ryObs.on{display:block}
+#ryObs iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#08090b}
+html:has(#ryObs.on){overflow:hidden;overscroll-behavior:none}
+body.seen6 footer::after{content:'📺';margin-left:6px}
+</style>
+<script>
+(function () {
+  'use strict';
+  if (window.__obsTrigger) return; window.__obsTrigger = true;
+  var buf = '', at = 0, ov = null, taps = 0, tapAt = 0;
+  function busy() {
+    var md = document.getElementById('md'), hall = document.getElementById('ryNight'), third = document.getElementById('ryThird');
+    return (hall && hall.open) || (third && third.classList.contains('on')) || (md && !md.hidden) ||
+      document.getElementById('ryTake2')?.classList?.contains('on') ||
+      document.getElementById('ryRamen')?.classList?.contains('on') || (ov && ov.classList.contains('on'));
+  }
+  function close() {
+    if (!ov) return;
+    ov.classList.remove('on'); ov.setAttribute('aria-hidden', 'true');
+    var f = ov.firstChild; if (f) f.remove();
+    document.body.classList.remove('rm-open');
+    if (ov.parentNode) ov.parentNode.removeChild(ov);
+    ov = null;
+  }
+  function aftermath() { document.body.classList.add('seen6'); try { localStorage.setItem('ry.obs', '1'); } catch (e) {} }
+  function open() {
+    if (ov || busy()) return;
+    ov = document.createElement('div'); ov.id = 'ryObs'; ov.setAttribute('aria-hidden', 'false');
+    var f = document.createElement('iframe');
+    f.src = 'obs/index.html?embed=1'; f.title = ''; f.setAttribute('allow', 'autoplay');
+    ov.appendChild(f); document.body.appendChild(ov); ov.classList.add('on');
+    document.body.classList.add('rm-open');
+    try { f.focus(); } catch (e) {}
+  }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
+    if (e.data.type === 'ryObs:done') { aftermath(); close(); }
+    else if (e.data.type === 'ryObs:close') { close(); }
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && ov && ov.classList.contains('on')) { close(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (busy()) return;
+    if (!/^[0-9]$/.test(e.key)) return;
+    var now = performance.now();
+    if (now - at > 1600) buf = '';
+    at = now; buf = (buf + e.key).slice(-4);
+    if (buf === '2019') { buf = ''; open(); }
+  });
+  var fig = document.querySelector('figure.photo');
+  if (fig) fig.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return;
+    if (busy()) return;
+    var now = performance.now();
+    if (now - tapAt > 1400) taps = 0;
+    tapAt = now; taps++;
+    if (taps >= 3) { taps = 0; open(); }
+  });
+})();
+</script>
+<!--OB:END-->
 </body></html>

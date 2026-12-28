@@ -1,0 +1,2 @@
+html,body{margin:0;height:100%;background:#050607;overflow:hidden;overscroll-behavior:none}
+#oc{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);display:block;touch-action:none;background:#050607;cursor:pointer;-webkit-tap-highlight-color:transparent}
