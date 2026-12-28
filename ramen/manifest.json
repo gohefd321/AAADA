@@ -15,6 +15,32 @@
    "bytes": 14842
   },
   {
+   "id": "face_kim",
+   "kind": "image",
+   "file": "assets/faces/kim.webp",
+   "source": "site-photo",
+   "tool": "PIL crop+mask of repo index.html header photo",
+   "license": "in-project",
+   "author": "김로이닷컴",
+   "title": "김 로이 초상",
+   "url": "",
+   "sha256": "7c6daab57a14b65d8624b07e2ebcab41fc3ac16bd9c6f6ca833c302a3649fc23",
+   "bytes": 21290
+  },
+  {
+   "id": "face_kim_full",
+   "kind": "image",
+   "file": "assets/faces/kim_full.webp",
+   "source": "site-photo",
+   "tool": "PIL downsize of repo index.html header photo",
+   "license": "in-project",
+   "author": "김로이닷컴",
+   "title": "김 로이 원본",
+   "url": "",
+   "sha256": "edff9dade2b62903124723e9bd0240f2cc4a41290ae525ee4e2933487c597653",
+   "bytes": 69330
+  },
+  {
    "id": "icon_noodle",
    "kind": "icon",
    "file": "assets/icons/noodle.svg",
@@ -24,8 +50,8 @@
    "author": "in-project",
    "title": "",
    "url": "",
-   "sha256": "51518ad0718811cbffe9de0b0b9482933fb94b89f4f4812e819439925debb212",
-   "bytes": 451
+   "sha256": "c607bc1fde23b341ec0ac05992ce74bd36a2470df962b768ce797e5f567544da",
+   "bytes": 756
   },
   {
    "id": "icon_soup",
@@ -37,8 +63,8 @@
    "author": "in-project",
    "title": "",
    "url": "",
-   "sha256": "2a7383ac2dc9e3e966802f6270c484667229f4d499aa7a7176ca6f2a0b7b1536",
-   "bytes": 368
+   "sha256": "0d516f3d502a262cb42b9d03772c277c4ec288537710445b396dfbcedf60a47f",
+   "bytes": 737
   },
   {
    "id": "icon_onion",
@@ -50,21 +76,21 @@
    "author": "in-project",
    "title": "",
    "url": "",
-   "sha256": "2e87b14852d2d34746b77b5dca3534c25b0793e3cbc996843fbb79c7a8cf5af2",
-   "bytes": 399
+   "sha256": "6078d090c96fbabc47b7b75198219aeae4050272c7d0ad027dc58525337847c2",
+   "bytes": 790
   },
   {
    "id": "icon_egg",
    "kind": "icon",
    "file": "assets/icons/egg.svg",
-   "source": "svgforge",
-   "tool": "lucide:egg",
-   "license": "CC0",
-   "author": "Lucide",
+   "source": "hand-authored",
+   "tool": "svg-authoring",
+   "license": "generated",
+   "author": "in-project",
    "title": "",
    "url": "",
-   "sha256": "1dc3db0957560c06bd73f56fed98916e5d43eab87ed252f45fda0561b739c330",
-   "bytes": 241
+   "sha256": "38042f5cd1096c027370e3df0ad8b66127e66fc9194e3e3e1a60cc3eff1c7cc5",
+   "bytes": 387
   },
   {
    "id": "icon_kettle",
@@ -76,60 +102,60 @@
    "author": "in-project",
    "title": "",
    "url": "",
-   "sha256": "4da809afa55e8b4622dd00e3e045582dc703aa3093dc77086f31e35be61fdedd",
-   "bytes": 411
+   "sha256": "0cd2f4182e9d8b267e492ebdefccf2892644d7d858a62d7efe91b61c5685756b",
+   "bytes": 793
   },
   {
    "id": "icon_pot",
    "kind": "icon",
    "file": "assets/icons/pot.svg",
-   "source": "svgforge",
-   "tool": "lucide:cooking-pot",
-   "license": "CC0",
-   "author": "Lucide",
+   "source": "hand-authored",
+   "tool": "svg-authoring",
+   "license": "generated",
+   "author": "in-project",
    "title": "",
    "url": "",
-   "sha256": "d1e3364508d80af9115ff96ec41510fd92fcdaf808f69033d206ed135fd67bf5",
-   "bytes": 328
+   "sha256": "1d7176b0732dce3a7d2483f2053bc87d5d501e4f24db20ca96a4d8d2541c0414",
+   "bytes": 410
   },
   {
    "id": "icon_bowl",
    "kind": "icon",
    "file": "assets/icons/bowl.svg",
-   "source": "svgforge",
-   "tool": "lucide:soup",
-   "license": "CC0",
-   "author": "Lucide",
+   "source": "hand-authored",
+   "tool": "svg-authoring",
+   "license": "generated",
+   "author": "in-project",
    "title": "",
    "url": "",
-   "sha256": "8ecd5e49f4a5742e3b67b70179ff111dcc2cfe278c0a37135d22fddfa9ec1d18",
-   "bytes": 547
+   "sha256": "5f92bac9dc6b4e78f8416cc12301e3833c40a35994eeda78d3fc1286220a4134",
+   "bytes": 626
   },
   {
    "id": "icon_coin",
    "kind": "icon",
    "file": "assets/icons/coin.svg",
-   "source": "svgforge",
-   "tool": "lucide:coins",
-   "license": "CC0",
-   "author": "Lucide",
+   "source": "hand-authored",
+   "tool": "svg-authoring",
+   "license": "generated",
+   "author": "in-project",
    "title": "",
    "url": "",
-   "sha256": "b95af0f0dcca4364091a9dfdc62b49ca7655be8a96648b07fb3ea50096c92b02",
-   "bytes": 315
+   "sha256": "ec397f35b762070a73b3cb3821c1b70e8cb449a8cda4e5ebb7f70b33efb129d1",
+   "bytes": 459
   },
   {
    "id": "icon_heart",
    "kind": "icon",
    "file": "assets/icons/heart.svg",
-   "source": "svgforge",
-   "tool": "lucide:heart",
-   "license": "CC0",
-   "author": "Lucide",
+   "source": "hand-authored",
+   "tool": "svg-authoring",
+   "license": "generated",
+   "author": "in-project",
    "title": "",
    "url": "",
-   "sha256": "c0c00ef413904f66373ae8bc9d2701c7d54c3415d5616a39588efc9c7a0cce71",
-   "bytes": 344
+   "sha256": "ec547717a2d7f42853f4bfd375e09ec43f4bdf65e5e7a1d214659388175601ff",
+   "bytes": 384
   },
   {
    "id": "icon_glyph_eye",
@@ -184,6 +210,58 @@
    "bytes": 420
   },
   {
+   "id": "icon_ph_hand",
+   "kind": "icon",
+   "file": "assets/icons/ph_hand.webp",
+   "source": "flickr (via Openverse)",
+   "tool": "Openverse/Wikimedia + PIL crop + light mosaic",
+   "license": "CC0",
+   "author": "krihsnasri",
+   "title": "palmar human left hand",
+   "url": "https://live.staticflickr.com/5492/30961017405_46bcac6831_b.jpg",
+   "sha256": "847b073fa05f5d795aef7cb4aef90c932b33917c41ca87a4bca63646e0738afc",
+   "bytes": 1132
+  },
+  {
+   "id": "icon_ph_liver",
+   "kind": "icon",
+   "file": "assets/icons/ph_liver.webp",
+   "source": "wikimedia-commons",
+   "tool": "Openverse/Wikimedia + PIL crop + light mosaic",
+   "license": "CC0",
+   "author": "Centers for Disease Control and Prevention / Dr. Edwin P. Ewing, Jr.",
+   "title": "Gross pathology of alcoholic liver cirrhosis",
+   "url": "https://commons.wikimedia.org/wiki/File:Gross_pathology_of_alcoholic_liver_cirrhosis.jpg",
+   "sha256": "7f61047aa7d177f2a8b04c110b6c9a1590ded008063b79fb4eecae80e66d6775",
+   "bytes": 1570
+  },
+  {
+   "id": "icon_ph_brain",
+   "kind": "icon",
+   "file": "assets/icons/ph_brain.webp",
+   "source": "wikimedia-commons",
+   "tool": "Openverse/Wikimedia + PIL crop + light mosaic",
+   "license": "CC-BY-SA",
+   "author": "Jensflorian",
+   "title": "Brain autopsy lateral view",
+   "url": "https://commons.wikimedia.org/wiki/File:Brain_autopsy_lateral_view.jpg",
+   "sha256": "7f9e6ad9482e6fd3bf2595f89c7bad58ee04a167f64308bb83c03104aff4b063",
+   "bytes": 1584
+  },
+  {
+   "id": "icon_ph_heart",
+   "kind": "icon",
+   "file": "assets/icons/ph_heart.webp",
+   "source": "wikimedia-commons",
+   "tool": "Openverse/Wikimedia + PIL crop + light mosaic",
+   "license": "CC-BY-SA",
+   "author": "Denis Desaulniers / Bernard Têtu (Bibliothèque de l’Université Laval)",
+   "title": "Macro Cœur - Atrophie 55-o.apatho-1529p-coeur",
+   "url": "https://commons.wikimedia.org/wiki/File:Macro_C%C5%93ur_-_Atrophie_55-o.apatho-1529p-coeur.jpg",
+   "sha256": "7cf8f422a6d046f97ef0b8c769b5977db10aa734cebfd1f771fed1966c09bdfa",
+   "bytes": 1252
+  },
+  {
    "id": "bgm_day",
    "kind": "audio",
    "file": "assets/bgm_day.mp3",
@@ -231,7 +309,7 @@
    "license": "CC0",
    "author": "AardsReal",
    "title": "Pouring Water Short Free",
-   "url": "",
+   "url": "https://freesound.org/s/842163/",
    "sha256": "5892b64a75171ac821a89af094cb931264e260d698e41c756c0a2f812d014f01",
    "bytes": 11015
   },
@@ -244,7 +322,7 @@
    "license": "CC0",
    "author": "bassimat",
    "title": "Hot Water Spilling out while Boiling Eggs",
-   "url": "",
+   "url": "https://freesound.org/s/862443/",
    "sha256": "317616d2b87c8724f45a966d8c7445409a88440f24ced199634b29290373b302",
    "bytes": 26583
   },
@@ -283,7 +361,7 @@
    "license": "CC0",
    "author": "gionui",
    "title": "Slow Heartbeat - Deep Steady Pulse",
-   "url": "",
+   "url": "https://freesound.org/s/877805/",
    "sha256": "b147beb9d403999f549a0b196f94f666b2f88277877e9046873da81bece6fb0f",
    "bytes": 14880
   },
@@ -348,9 +426,61 @@
    "license": "CC0",
    "author": "kyles",
    "title": "cassette tape hiss poof on.flac",
-   "url": "",
+   "url": "https://freesound.org/s/452910/",
    "sha256": "9a4288289542f353429450bec96b78814dcdb882cef8b5f391bc9ff56b7d98cd",
    "bytes": 32643
+  },
+  {
+   "id": "sfx_scream",
+   "kind": "audio",
+   "file": "assets/sfx/scream.mp3",
+   "source": "freesound",
+   "tool": "REST apiv2 search/download",
+   "license": "CC0",
+   "author": "Mastersoundboy2005",
+   "title": "Alien Woman Screams",
+   "url": "https://freesound.org/s/719977/",
+   "sha256": "a74aa54ceb820560e885d88b26195b806492c6c122e388efc1bd241d54731aad",
+   "bytes": 31129
+  },
+  {
+   "id": "sfx_scream2",
+   "kind": "audio",
+   "file": "assets/sfx/scream2.mp3",
+   "source": "freesound",
+   "tool": "REST apiv2 search/download",
+   "license": "CC0",
+   "author": "tonsil5",
+   "title": "Male_Scream_5.wav",
+   "url": "https://freesound.org/s/416541/",
+   "sha256": "e88544f7e77ee850b522d0d7e1cfe21d37fff531de903fc0dcca15e895f6ad26",
+   "bytes": 24180
+  },
+  {
+   "id": "sfx_clash",
+   "kind": "audio",
+   "file": "assets/sfx/clash.mp3",
+   "source": "freesound",
+   "tool": "REST apiv2 search/download",
+   "license": "CC0",
+   "author": "Henrythetrain",
+   "title": "Crash (Pots and Pans).wav",
+   "url": "https://freesound.org/s/135830/",
+   "sha256": "4688c57594abe3493ac71cf3758542d1d5abe68303ef52bca2afadd836958478",
+   "bytes": 37346
+  },
+  {
+   "id": "sfx_clash2",
+   "kind": "audio",
+   "file": "assets/sfx/clash2.mp3",
+   "source": "freesound",
+   "tool": "REST apiv2 search/download",
+   "license": "CC0",
+   "author": "OwlStorm",
+   "title": "Pots and Pans Clatter 1",
+   "url": "https://freesound.org/s/209002/",
+   "sha256": "7457e21c186047838419c5df201098d9d29bb9e2de24623f77523c51243766d2",
+   "bytes": 37346
   }
  ]
 }

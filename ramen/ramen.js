@@ -1,43 +1,58 @@
 'use strict';
 const RM_CLOCK=[0,180000,390000,570000,600000];
-const RM_FINALE=[0,0.05,0.266667,0.281667,0.29,0.483333,0.513333,0.525,0.613333,0.636667,0.866667,1];
+const RM_FINALE=[0,0.03,0.72,0.80,1];
 const RM = (() => {
   const CLOCK = RM_CLOCK;
   const FINALE = RM_FINALE;
-  const FIN_PHASES = ['cut','tightenA','cutin1','gap1','tightenB','cutin2','gap2','hold','burst','after','end'];
+  const FIN_PHASES = ['clean','arrive','scream','black'];
   const DONGGYUN = { seat: 1, day: 2, frac: 0.30, order: ['noodle','soup','onion'] };
-  const PATIENCE = { 1: 40000, 2: 36000, 3: 30000 };
-  const DAY_FRACS = { 1: [0.05, 0.28, 0.51, 0.74], 2: [0.03, 0.22, 0.41, 0.60, 0.79], 3: [0.03, 0.18, 0.33, 0.48, 0.63, 0.78] };
+  const PATIENCE = { 1: 45000, 2: 40000, 3: 34000 };
+  function pairTimes(start, pairs, gap, off) { const a = []; for (let i = 0; i < pairs; i++) { a.push(start + i * gap); a.push(start + i * gap + off); } return a; }
+  const ARR = { 1: pairTimes(4000, 7, 12000, 1800), 2: pairTimes(183000, 8, 11000, 1500), 3: pairTimes(393000, 8, 10000, 1500) };
+  const DAY_FRACS = {};
+  for (const d of [1, 2, 3]) { const s = CLOCK[d - 1], e = CLOCK[d]; DAY_FRACS[d] = ARR[d].map(t => (t - s) / (e - s)); }
   const RECIPE = ['noodle', 'soup', 'onion'];
-  const HORROR = ['icon_flicker','patience_jump','face_warp','wrong_sprite','backdrop_guest','screen_tear','crt_flash','memory_tiles','timer_race','music_warp','steam_hand','all_stare'];
+  const WEIRD = ['ph_hand', 'ph_liver', 'ph_brain', 'ph_heart'];
+  const ALL_ING = ['noodle', 'soup', 'onion', 'egg'].concat(WEIRD);
+  const HORROR = ['icon_flicker','patience_jump','face_warp','wrong_sprite','backdrop_guest','screen_tear','crt_flash','memory_tiles','timer_race','music_warp','steam_hand','all_stare','vanish','censored'];
+  const DAY2_POOL = [0, 1, 2, 3, 5, 6, 9, 10, 12];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   function dayAt(t) { if (t < CLOCK[0] || t >= CLOCK[4]) return 0; if (t < CLOCK[1]) return 1; if (t < CLOCK[2]) return 2; if (t < CLOCK[3]) return 3; return 0; }
   function stageAt(t) { if (t < CLOCK[3]) return 'play'; if (t < CLOCK[4]) return 'finale'; return 'done'; }
   function corruptAt(t) {
-    if (t <= 120000) return 0;
-    if (t <= 300000) return 0.35 * (t - 120000) / 180000;
-    if (t <= 480000) return 0.35 + 0.35 * (t - 300000) / 180000;
-    if (t <= CLOCK[3]) return 0.70 + 0.30 * (t - 480000) / (CLOCK[3] - 480000);
+    if (t <= CLOCK[1]) return 0;
+    if (t < CLOCK[2]) return 0.06 + 0.06 * (t - CLOCK[1]) / (CLOCK[2] - CLOCK[1]);
+    if (t <= 480000) return 0.55 + 0.25 * (t - CLOCK[2]) / (480000 - CLOCK[2]);
+    if (t <= CLOCK[3]) return 0.80 + 0.20 * (t - 480000) / (CLOCK[3] - 480000);
     return 1;
   }
-  function patienceMult(t) { return 1 + 3 * clamp((t - CLOCK[1]) / (CLOCK[3] - CLOCK[1])); }
+  function patienceMult(t) { return 1 + 0.8 * clamp((t - CLOCK[1]) / (CLOCK[3] - CLOCK[1])); }
   function musicRate(t) { return Math.min(2.4, 1 + 1.4 * corruptAt(t)); }
   function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function makeOrder(seed) { const r = mulberry(seed); const items = RECIPE.slice(); if (r() < 0.5) items.push('egg'); return { items }; }
+  function makeWeirdOrder(seed) {
+    const r = mulberry((seed ^ 0x9E3779B9) >>> 0);
+    const n = r() < 0.45 ? 2 : 3;
+    const pool = WEIRD.slice(), items = [];
+    for (let i = 0; i < n; i++) { const j = Math.floor(r() * pool.length); items.push(pool[j]); pool.splice(j, 1); }
+    return { items };
+  }
   function serviceResult(order, pot) {
     const want = new Set(order.items), have = new Set();
-    if (pot.noodle) have.add('noodle'); if (pot.soup) have.add('soup'); if (pot.onion) have.add('onion'); if (pot.egg) have.add('egg');
+    for (const x of ALL_ING) if (pot[x]) have.add(x);
     for (const x of want) if (!have.has(x)) return 'missing';
     for (const x of have) if (!want.has(x)) return 'extra';
     return 'ok';
   }
   function arrivals(day) { const s = CLOCK[day - 1], e = CLOCK[day]; return DAY_FRACS[day].map(f => Math.round(s + (e - s) * f)); }
   function nextEvent(t) {
-    const c = corruptAt(t), base = Math.max(130000, Math.ceil(t / 1000) * 1000);
-    const step = 5200 - 3600 * c;
-    const k = Math.floor(base / step), tt = Math.ceil((k * step) / 50) * 50;
+    const c = corruptAt(t), base = Math.max(CLOCK[1] + 2500, Math.ceil(t / 1000) * 1000);
+    const step = 8200 - 6600 * c;
+    const k = Math.ceil(base / step);
+    let tt = Math.ceil((k * step) / 50) * 50;
+    if (tt <= t) tt += Math.ceil(step / 50) * 50;
     const h = Math.floor(mulberry(tt + 7)() * 1e9);
-    const pool = c < 0.34 ? [0, 1, 10] : (c < 0.7 ? [0, 1, 2, 3, 5, 9, 10] : HORROR.map((_, i) => i));
+    const pool = dayAt(tt) === 2 ? DAY2_POOL : HORROR.map((_, i) => i);
     return { t: Math.max(t + 1, tt), id: HORROR[pool[h % pool.length]] };
   }
   function donngyunArrival() { return Math.round(CLOCK[1] + DONGGYUN.frac * (CLOCK[2] - CLOCK[1])); }
@@ -47,8 +62,9 @@ const RM = (() => {
     let i = 0; while (i < FINALE.length - 2 && f >= FINALE[i + 1]) i++;
     return { id: FIN_PHASES[i], f, k: (f - FINALE[i]) / (FINALE[i + 1] - FINALE[i]) };
   }
-  return { CLOCK, FINALE, FIN_PHASES, DONGGYUN, PATIENCE, DAY_FRACS, RECIPE, HORROR, dayAt, stageAt, corruptAt,
-           patienceMult, musicRate, makeOrder, serviceResult, arrivals, nextEvent, donngyunArrival, finalePhase };
+  return { CLOCK, FINALE, FIN_PHASES, DONGGYUN, PATIENCE, DAY_FRACS, RECIPE, WEIRD, ALL_ING, HORROR, DAY2_POOL,
+           dayAt, stageAt, corruptAt, patienceMult, musicRate, makeOrder, makeWeirdOrder, serviceResult,
+           arrivals, nextEvent, donngyunArrival, finalePhase };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = RM;
 
@@ -63,7 +79,8 @@ if (typeof document !== 'undefined') (function () {
   var reduced = false;
   try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   var ICON_NAMES = ['noodle','soup','onion','egg','kettle','pot','bowl','coin','heart','glyph_eye','glyph_teeth','glyph_hair','glyph_hand'];
-  var SFX_NAMES = ['chime','pour','boil','clack','coin','heartbeat','riser','tape_stop','glitch','impact','hiss'];
+  var SFX_NAMES = ['chime','pour','boil','clack','coin','heartbeat','riser','tape_stop','glitch','impact','hiss','scream','scream2','clash','clash2'];
+  var ICON_PHOTOS = ['ph_hand','ph_liver','ph_brain','ph_heart'];
   var DAY_TEXT = ['', '1일차', '2일차', '3일차'];
   var TITLE = '동균의 라면가게';
   var NAME_TAG = '동균';
@@ -81,6 +98,12 @@ if (typeof document !== 'undefined') (function () {
     { skin:'#f7d8bd', hair:'#4b3322', style:3, shirt:'#8f7ad1' }
   ];
   var DONGGYUN_FACE = { skin:'#f3c9a6', hair:'#1e1a17', style:0, shirt:'#3aa7a0', glasses:true };
+  var W_FACES = [
+    { skin:'#d9c7b4', hair:'#17120f', style:0, shirt:'#4c4a54' },
+    { skin:'#cfc0b6', hair:'#221a16', style:2, shirt:'#5b3d3d' },
+    { skin:'#e0d0bf', hair:'#0f0d0c', style:1, shirt:'#3f4a44' },
+    { skin:'#c9b8a8', hair:'#1c1512', style:3, shirt:'#4a4257' }
+  ];
   var ALIAS = { egg:'glyph_eye', onion:'glyph_hair', soup:'glyph_teeth', noodle:'glyph_hand' };
   var SEAT_X = [590, 726, 872];
   var SEAT_Y = 244;
@@ -89,6 +112,10 @@ if (typeof document !== 'undefined') (function () {
   var ING = ['noodle', 'soup', 'onion', 'egg'];
   var ING_X = [640, 702, 764, 826];
   var ING_Y = [464, 464, 464, 464];
+  var ING2 = RM.WEIRD.slice();
+  var ING3_X = [620, 684, 748, 812];
+  var ING3_YN = [436, 436, 436, 436];
+  var ING3_YW = [492, 492, 492, 492];
   var KETTLE_X = 552, KETTLE_Y = 462;
   var BOWL_X = 898, BOWL_Y = 466;
   var WATER_MS = 1200, COOK_MS = 3200;
@@ -97,7 +124,7 @@ if (typeof document !== 'undefined') (function () {
   // ---------------- audio ----------------
   function AudioEngine() {
     this.ctx = null; this.master = null; this.comp = null;
-    this.buf = {}; this.img = {}; this.bgImg = null; this.faces = {};
+    this.buf = {}; this.img = {}; this.bgImg = null; this.faces = {}; this.kim = null; this.kimFull = null;
     this.bgmSrc = null; this.bgmGain = null; this.bgmFilter = null;
     this.brokenSrc = null; this.brokenGain = null;
     this.hissSrc = null; this.hissGain = null;
@@ -177,6 +204,11 @@ if (typeof document !== 'undefined') (function () {
       });
       jobs.push(this.fetchBuf('assets/bgm_day.mp3').then(function (b) { if (b) self.buf.bgm_day = self.trim(b); }));
       jobs.push(this.fetchBuf('assets/bgm_broken.mp3').then(function (b) { if (b) self.buf.bgm_broken = self.trim(b); }));
+      ICON_PHOTOS.forEach(function (n) {
+        jobs.push(self.loadImg('assets/icons/' + n + '.webp').then(function (im) { if (im) self.img[n] = im; }));
+      });
+      jobs.push(this.loadImg('assets/faces/kim.webp').then(function (im) { if (im) self.kim = im; }));
+      jobs.push(this.loadImg('assets/faces/kim_full.webp').then(function (im) { if (im) self.kimFull = im; }));
       return Promise.all(jobs).then(function () { self.loaded = true; });
     },
     loopSrc: function (name, gain, filterFreq) {
@@ -214,6 +246,14 @@ if (typeof document !== 'undefined') (function () {
       var r = this.loopSrc('bgm_broken', 0.0, 6000);
       if (!r) return;
       this.brokenSrc = r.src; this.brokenGain = r.gain;
+    },
+    startScreamMix: function () {
+      var c = this.ctx; if (!c) return;
+      this.stopLoop('bgm');
+      try { if (this.master) this.master.gain.setValueAtTime(1.28, c.currentTime); } catch (e) {}
+      var mix = [['scream', 1.0, 1.0], ['scream2', 0.85, 0.93], ['clash', 1.0, 1.0], ['clash2', 0.8, 1.08],
+                 ['impact', 0.85, 0.9], ['glitch', 0.55, 0.8], ['riser', 0.45, 1.5], ['tape_stop', 0.7, 1.25]];
+      for (var i = 0; i < mix.length; i++) this.playSfx(mix[i][0], { vol: mix[i][1], rate: mix[i][2], pan: i % 2 ? 0.35 : -0.35 });
     },
     startHiss: function (g0) {
       if (this.hissSrc) return;
@@ -268,7 +308,7 @@ if (typeof document !== 'undefined') (function () {
     duck: function (on) {
       if (!this.ctx || this.ducked === on) return;
       this.ducked = on;
-      try { this.master.gain.setTargetAtTime(on ? 0.2 : 0.7, this.ctx.currentTime, 0.04); } catch (e) {}
+      try { this.master.gain.setTargetAtTime(on ? 0.45 : 0.7, this.ctx.currentTime, 0.04); } catch (e) {}
     },
     stopAllLoops: function () {
       var self = this;
@@ -321,21 +361,32 @@ if (typeof document !== 'undefined') (function () {
       pots: [newPot(), newPot(), newPot()],
       cursor: null, pointer: { x: 480, y: 300 },
       particles: [], c: 0, ev: null, pre: null, pendingEv: null, nextEvT: 0,
-      warpAdd: 0, warpCents: 0, animT: 0, animFreeze: 0,
-      finalePhase: '', burstFrame: -1, deadCut: false, flashDone: false,
+      animT: 0, animFreeze: 0,
+      finalePhase: '', cleanFinale: false, kim: null, kimX: 1120, screamStarted: false,
       bubblesBlack: 0, tilt: 0, introT: 0, loadArc: 0, rngSeed: 1
     };
   }
   function seatFree(seat) { return !S.seats[seat]; }
   function activeCount() { var n = 0; for (var i = 0; i < 3; i++) if (S.seats[i] && S.seats[i].state === 'active') n++; return n; }
-  function makeCustomer(seat, day, idx, special) {
-    var order = special ? { items: RM.DONGGYUN.order.slice() } : RM.makeOrder(day * 1000 + idx + 7);
+  function makeCustomer(seat, day, idx, special, weird) {
+    var r = rnd(day * 131 + idx * 7 + 3);
+    var order = special ? { items: RM.DONGGYUN.order.slice() } : (weird ? RM.makeWeirdOrder(day * 1000 + idx + 11) : RM.makeOrder(day * 1000 + idx + 7));
     return {
-      seat: seat, day: day, idx: idx, special: !!special, seed: day * 1000 + idx,
-      preset: special ? DONGGYUN_FACE : FACE_PRESETS[(day * 3 + idx * 5 + 1) % FACE_PRESETS.length],
+      seat: seat, day: day, idx: idx, special: !!special, weird: !!weird, seed: day * 1000 + idx,
+      preset: special ? DONGGYUN_FACE : (weird ? W_FACES[(idx + day) % W_FACES.length] : FACE_PRESETS[(day * 3 + idx * 5 + 1) % FACE_PRESETS.length]),
       order: order, patience: special ? Infinity : RM.PATIENCE[day], patienceMax: special ? 1 : RM.PATIENCE[day],
-      state: 'active', happyUntil: 0, leaveAt: 0, mood: 'idle', bob: rnd(day * 77 + idx)() * 6.28
+      state: 'active', happyUntil: 0, leaveAt: 0, mood: 'idle', bob: rnd(day * 77 + idx)() * 6.28,
+      stretch: weird ? 1.3 + 0.3 * r() : 1, warp: weird ? 0.45 + 0.3 * r() : 0
     };
+  }
+  function cleanCustomer(seat, idx) {
+    var c = makeCustomer(seat, 1, idx, false, false);
+    c.patience = 999999; c.patienceMax = 999999; c.mood = 'happy';
+    return c;
+  }
+  function rackDef() {
+    if (S.cleanFinale || S.day !== 3) return { items: ING, xs: ING_X, ys: ING_Y, size: 52 };
+    return { items: ING.concat(ING2), xs: ING3_X.concat(ING3_X), ys: ING3_YN.concat(ING3_YW), size: 44 };
   }
 
   // ---------------- drawing: icons/faces ----------------
@@ -386,6 +437,8 @@ if (typeof document !== 'undefined') (function () {
     g2.strokeStyle = C.ink; g2.lineWidth = 3; g2.stroke();
     // neck
     g2.fillStyle = shade(preset.skin, -14); g2.fillRect(-s * 0.26, s * 0.45, s * 0.52, s * 0.34);
+    var st = o.stretch || 1;
+    if (st !== 1) { g2.save(); g2.scale(1, st); }
     // head
     g2.fillStyle = preset.skin;
     ell(g2, 0, 0, s * 1.02, s * 1.06); g2.fill();
@@ -431,6 +484,7 @@ if (typeof document !== 'undefined') (function () {
       ell(g2, eyeX, eyeY, s * 0.3, s * 0.28); g2.stroke();
       g2.beginPath(); g2.moveTo(-eyeX + s * 0.3, eyeY); g2.lineTo(eyeX - s * 0.3, eyeY); g2.stroke();
     }
+    if (st !== 1) g2.restore();
     g2.restore();
   }
   function drawAltFace(g2, cx, cy, s, k) {
@@ -496,6 +550,30 @@ if (typeof document !== 'undefined') (function () {
   }
 
   // ---------------- drawing: scene ----------------
+  function drawKimCustomer(g2, cx, s, animT) {
+    var w = 250 * s, h = 250 * s;
+    var bob = Math.sin(animT / 520) * 2.2;
+    var dx = cx - 0.524 * w, dy = 246 - 0.244 * h + bob;
+    if (A.kim) g2.drawImage(A.kim, dx, dy, w, h);
+    else { g2.fillStyle = '#1c1614'; ell(g2, cx, 250, 44 * s, 54 * s); g2.fill(); rr(g2, cx - 58 * s, 296, 116 * s, 70, 30 * s); g2.fill(); }
+  }
+  function drawCensored(g2, x0, animT) {
+    var y0 = 150, cols = 7, rows = 9, bs = 22;
+    var tick = Math.floor(animT / 80);
+    var r = rnd(tick * 977 + 13);
+    var jx = (tick % 5 === 0) ? 8 : (tick % 3 === 0 ? -6 : 0);
+    g2.save();
+    g2.translate(jx, 0);
+    for (var i = 0; i < cols; i++) for (var j = 0; j < rows; j++) {
+      var v = Math.floor(30 + 150 * r());
+      var pink = r() < 0.28;
+      g2.fillStyle = pink ? 'rgb(' + (v + 20) + ',' + Math.floor(v * 0.6) + ',' + Math.floor(v * 0.55) + ')' : 'rgb(' + v + ',' + v + ',' + v + ')';
+      g2.fillRect(x0 + i * bs, y0 + j * bs, bs + 0.5, bs + 0.5);
+    }
+    g2.fillStyle = '#050505'; g2.fillRect(x0 - 10, y0 + 66, cols * bs + 20, 44);
+    g2.strokeStyle = '#1c1614'; g2.lineWidth = 3; g2.strokeRect(x0, y0, cols * bs, rows * bs);
+    g2.restore();
+  }
   function bubbleBlackCount() { return S.bubblesBlack; }
   function drawScene(g2, o) {
     o = o || {};
@@ -523,16 +601,19 @@ if (typeof document !== 'undefined') (function () {
       for (var i = 0; i < 3; i++) {
         var cu = S.seats[i];
         if (!cu) continue;
+        if (cu.kim) { drawKimCustomer(g2, S.kimX, cu.kimS || 1, animT); continue; }
+        if (S.ev && S.ev.id === 'vanish' && S.ev.seat === i) continue;
         var x = SEAT_X[i], y = SEAT_Y + Math.sin(animT / 420 + cu.bob) * 2.2;
-        var warpK = 0, tilt = o.tilt || 0;
-        if (S.ev && S.ev.id === 'face_warp' && S.ev.seat === i) warpK = S.ev.k;
+        var warpK = cu.warp || 0, tilt = o.tilt || 0;
+        if (S.ev && S.ev.id === 'face_warp' && S.ev.seat === i) warpK = Math.max(warpK, S.ev.k);
         if (cu.state === 'leave') { g2.save(); g2.globalAlpha = Math.max(0, (cu.leaveAt - S.t) / 600); }
-        drawFace(g2, cu.preset, x, y, 40, { warp: warpK, mood: cu.mood, tilt: tilt,
+        drawFace(g2, cu.preset, x, y, 40, { warp: warpK, mood: cu.mood, tilt: tilt, stretch: cu.stretch || 1,
           blink: (Math.floor(animT / 1400 + cu.seed) % 5 === 0) ? 0.9 : 0,
-          extraEyes: warpK > 0.7, eyeDx: (i % 2 ? 1 : -1), eyeDy: (i % 2 ? -0.5 : 0.6) });
+          extraEyes: warpK > 0.7 || (cu.weird && (cu.warp || 0) > 0.66), eyeDx: (i % 2 ? 1 : -1), eyeDy: (i % 2 ? -0.5 : 0.6) });
         if (cu.state === 'leave') g2.restore();
       }
     }
+    if (!o.emptyShop && S.ev && S.ev.id === 'censored') drawCensored(g2, S.ev.x, animT);
     // counter front band
     g2.fillStyle = C.wood; g2.fillRect(0, 316, CW, 86);
     g2.fillStyle = 'rgba(255,255,255,0.16)'; g2.fillRect(0, 316, CW, 7);
@@ -560,6 +641,8 @@ if (typeof document !== 'undefined') (function () {
       for (var b = 0; b < 3; b++) {
         var cb = S.seats[b];
         if (!cb || cb.state !== 'active') continue;
+        if (cb.kim) continue;
+        if (S.ev && S.ev.id === 'vanish' && S.ev.seat === b) continue;
         var bx = SEAT_X[b], by = 98 + Math.sin(animT / 500 + cb.bob) * 2.5;
         var items = cb.order.items;
         var bw = 14 + items.length * 30, bh = 56;
@@ -603,13 +686,15 @@ if (typeof document !== 'undefined') (function () {
     var ksel = S.cursor === 'kettle' && !o.emptyShop;
     drawIcon(g2, 'kettle', KETTLE_X, KETTLE_Y, 86, 1);
     if (ksel) { g2.strokeStyle = C.red; g2.lineWidth = 4; rr(g2, KETTLE_X - 44, KETTLE_Y - 44, 88, 88, 16); g2.stroke(); }
-    // ingredients
-    for (var gi = 0; gi < 4; gi++) {
-      var nm2 = ING[gi];
+    // ingredients (day 3 adds a second row of strange ingredients)
+    var rk = rackDef();
+    for (var gi = 0; gi < rk.items.length; gi++) {
+      var nm2 = rk.items[gi];
       if (S.ev && S.ev.id === 'wrong_sprite' && !o.emptyShop) nm2 = ALIAS[nm2] || nm2;
-      drawIcon(g2, nm2, ING_X[gi], ING_Y[gi], 52, 1);
-      if (S.cursor === ING[gi] && !o.emptyShop) {
-        g2.strokeStyle = C.red; g2.lineWidth = 4; rr(g2, ING_X[gi] - 29, ING_Y[gi] - 29, 58, 58, 12); g2.stroke();
+      drawIcon(g2, nm2, rk.xs[gi], rk.ys[gi], rk.size, 1);
+      if (S.cursor === rk.items[gi] && !o.emptyShop) {
+        g2.strokeStyle = C.red; g2.lineWidth = 4;
+        rr(g2, rk.xs[gi] - rk.size / 2 - 3, rk.ys[gi] - rk.size / 2 - 3, rk.size + 6, rk.size + 6, 12); g2.stroke();
       }
     }
     // bowl stack
@@ -634,10 +719,12 @@ if (typeof document !== 'undefined') (function () {
     if (p.state !== 'EMPTY') {
       var liquid = p.state === 'BOIL' || p.state === 'WATER' ? '#cfe8f2' : '#f0c987';
       g2.fillStyle = liquid; ell(g2, x, y - 18, 48, 10); g2.fill();
-      if (p.noodle) { g2.strokeStyle = '#f3d77a'; g2.lineWidth = 4; g2.beginPath(); g2.moveTo(x - 26, y - 20); g2.quadraticCurveTo(x - 8, y - 26, x + 6, y - 18); g2.quadraticCurveTo(x + 18, y - 12, x + 28, y - 20); g2.stroke(); }
-      var offs = [[-26, 'soup'], [-8, 'onion'], [12, 'egg']];
-      for (var q = 0; q < offs.length; q++) {
-        if (p[offs[q][1]]) drawIcon(g2, offs[q][1], x + offs[q][0], y - 26, 22, 1);
+      var present = [];
+      for (var ai = 0; ai < RM.ALL_ING.length; ai++) { var pkey = RM.ALL_ING[ai]; if (p[pkey]) present.push(pkey); }
+      var spots = [-30, -10, 10, 30, -20, 0, 20, -40];
+      for (var q = 0; q < present.length; q++) {
+        if (present[q] === 'noodle') { g2.strokeStyle = '#f3d77a'; g2.lineWidth = 4; g2.beginPath(); g2.moveTo(x - 26, y - 20); g2.quadraticCurveTo(x - 8, y - 26, x + 6, y - 18); g2.quadraticCurveTo(x + 18, y - 12, x + 28, y - 20); g2.stroke(); }
+        else drawIcon(g2, present[q], x + spots[q % spots.length], y - 26, 20, 1);
       }
       // progress ring
       var prog = 0, ringCol = '#ffe08a';
@@ -723,7 +810,7 @@ if (typeof document !== 'undefined') (function () {
   }
 
   // ---------------- gameplay ----------------
-  function enqueue(day, idx, special) { S.queue.push({ day: day, idx: idx, special: !!special }); }
+  function enqueue(day, idx, special) { S.queue.push({ day: day, idx: idx, special: !!special, weird: day === 3 && !special }); }
   function seatOrder() { return [0, 2, 1]; }
   function placeQueue() {
     for (var qi = 0; qi < S.queue.length;) {
@@ -736,19 +823,20 @@ if (typeof document !== 'undefined') (function () {
         for (var k = 0; k < 3; k++) { if (!S.seats[ord[k]] && !(q.day >= 2 && ord[k] === 1 && !S.donggyun && S.t < RM.donngyunArrival())) { placed = ord[k]; break; } }
         if (placed < 0) { qi++; continue; }
       }
-      S.seats[placed] = makeCustomer(placed, q.day, q.idx, q.special);
+      S.seats[placed] = makeCustomer(placed, q.day, q.idx, q.special, q.weird);
       S.queue.splice(qi, 1);
       if (S.mode === 'play') A.playSfx('chime', { vol: 0.5, rate: 1 + Math.random() * 0.05 });
     }
   }
   function potOf(i) { return S.pots[i]; }
+  function isIngredient(n) { return RM.ALL_ING.indexOf(n) >= 0; }
   function addIngredient(pot, name) {
     if (pot.state !== 'BOIL' && pot.state !== 'COOK') return false;
     if (pot[name]) return false;
     pot[name] = true;
-    if (pot.noodle && pot.soup && pot.onion) {
-      pot.state = 'COOK'; pot.cookStart = S.t;
-    }
+    var hasWeird = false, count = 0;
+    for (var i = 0; i < RM.ALL_ING.length; i++) { if (pot[RM.ALL_ING[i]]) { count++; if (RM.WEIRD.indexOf(RM.ALL_ING[i]) >= 0) hasWeird = true; } }
+    if (pot.state === 'BOIL' && count >= (hasWeird ? 2 : 3)) { pot.state = 'COOK'; pot.cookStart = S.t; }
     return true;
   }
   function servePotToSeat(pot, seat) {
@@ -783,8 +871,9 @@ if (typeof document !== 'undefined') (function () {
       if (dx * dx + dy * dy < 66 * 66) return { type: 'pot', i: i };
     }
     if (x > KETTLE_X - 48 && x < KETTLE_X + 48 && y > KETTLE_Y - 48 && y < KETTLE_Y + 48) return { type: 'kettle' };
-    for (var j = 0; j < 4; j++) {
-      if (Math.abs(x - ING_X[j]) < 30 && Math.abs(y - ING_Y[j]) < 30) return { type: 'ing', name: ING[j] };
+    var rk = rackDef();
+    for (var j = 0; j < rk.items.length; j++) {
+      if (Math.abs(x - rk.xs[j]) < rk.size / 2 + 4 && Math.abs(y - rk.ys[j]) < rk.size / 2 + 4) return { type: 'ing', name: rk.items[j] };
     }
     for (var s = 0; s < 3; s++) {
       var cu = S.seats[s];
@@ -804,7 +893,7 @@ if (typeof document !== 'undefined') (function () {
       } else if (!hit || hit.type !== 'kettle') S.cursor = null;
       return;
     }
-    if (S.cursor && ING.indexOf(S.cursor) >= 0) {
+    if (S.cursor && typeof S.cursor === 'string' && S.cursor !== 'kettle' && isIngredient(S.cursor)) {
       if (hit && hit.type === 'pot') {
         var p2 = potOf(hit.i);
         if (addIngredient(p2, S.cursor)) { A.playSfx('clack', { vol: 0.25, rate: 1.2 }); S.cursor = null; }
@@ -826,7 +915,8 @@ if (typeof document !== 'undefined') (function () {
     if (hit && hit.type === 'pot') {
       var p3 = potOf(hit.i);
       if (p3.state === 'DONE') {
-        S.cursor = { bowl: hit.i, flags: { noodle: p3.noodle, soup: p3.soup, onion: p3.onion, egg: p3.egg } };
+        var fl = {}; for (var fi = 0; fi < RM.ALL_ING.length; fi++) { var fk = RM.ALL_ING[fi]; if (p3[fk]) fl[fk] = true; }
+        S.cursor = { bowl: hit.i, flags: fl };
         S.pots[hit.i] = newPot();
         A.playSfx('clack', { vol: 0.5 });
       } else if (p3.state !== 'EMPTY') {
@@ -858,7 +948,7 @@ if (typeof document !== 'undefined') (function () {
         }
         break;
       case 'face_warp':
-        if (activeSeats.length) S.ev = { id: id, until: t + 600 + 600 * r(), seat: activeSeats[Math.floor(r() * activeSeats.length)], k: 0.5 + 0.5 * r() };
+        if (activeSeats.length) S.ev = { id: id, until: t + (S.day >= 3 ? 700 + 700 * r() : 380 + 420 * r()), seat: activeSeats[Math.floor(r() * activeSeats.length)], k: 0.5 + 0.5 * r() };
         break;
       case 'wrong_sprite':
         S.ev = { id: id, until: t + 140 }; A.playSfx('glitch', { vol: 0.22, rate: 1.3 });
@@ -867,9 +957,13 @@ if (typeof document !== 'undefined') (function () {
       case 'crt_flash': S.ev = { id: id, until: t + 60 }; break;
       case 'memory_tiles': S.ev = { id: id, until: t + 70 }; break;
       case 'timer_race': S.ev = { id: id, until: t + 1200 }; break;
-      case 'music_warp': S.warpAdd = Math.min(0.5, S.warpAdd + 0.08); S.warpCents = Math.min(80, S.warpCents + 15); break;
-      case 'steam_hand': S.ev = { id: id, until: t + 1600 }; break;
+      case 'music_warp': S.ev = { id: id, until: t + 1100 }; break;
+      case 'steam_hand': S.ev = { id: id, until: t + (S.day >= 3 ? 1600 : 800) }; break;
       case 'backdrop_guest': S.ev = { id: id, until: t + 1200 }; break;
+      case 'vanish':
+        if (activeSeats.length) S.ev = { id: id, until: t + 520, seat: activeSeats[Math.floor(r() * activeSeats.length)] };
+        break;
+      case 'censored': S.ev = { id: id, until: t + 1500, x: 300 + Math.floor(r() * 140) }; break;
       default: S.ev = { id: id, until: t + dur };
     }
   }
@@ -915,7 +1009,7 @@ if (typeof document !== 'undefined') (function () {
     S.c = RM.corruptAt(t);
     if (S.ev && t >= S.ev.until) S.ev = null;
     if (!S.pendingEv && t >= S.nextEvT) { var e = RM.nextEvent(t); S.pendingEv = e; S.nextEvT = e.t; }
-    if (S.pendingEv && !S.pre && t >= S.pendingEv.t - 350) {
+    if (S.pendingEv && !S.pre && t >= S.pendingEv.t - 260) {
       S.pre = { id: S.pendingEv.id, until: S.pendingEv.t };
       S.animFreeze = t; A.duck(true);
     }
@@ -923,12 +1017,13 @@ if (typeof document !== 'undefined') (function () {
       fireEvent(S.pendingEv.id); S.pendingEv = null; S.pre = null; A.duck(false);
       S.nextEvT = RM.nextEvent(t).t;
     }
-    // audio warp
-    var rate = Math.min(2.4, RM.musicRate(t) + S.warpAdd);
-    var cents = Math.min(80, 80 * S.c + S.warpCents);
-    var cutoff = 20000 - 18800 * Math.min(1, S.c + 0.15 * S.warpAdd / 0.5);
+    // audio warp (day 3 floor + momentary music_warp events on top)
+    var mw = S.ev && S.ev.id === 'music_warp';
+    var rate = Math.min(2.4, RM.musicRate(t) + (mw ? 0.35 : 0));
+    var cents = Math.min(80, 80 * S.c + (mw ? 45 : 0));
+    var cutoff = 20000 - 18800 * Math.min(1, S.c);
     var broken = smooth(0.3, 0.75, S.c) * 0.9;
-    var hissG = S.c * 0.25;
+    var hissG = S.c > 0.35 ? (S.c - 0.35) * 0.38 : 0;
     A.setWarp(rate, cents, cutoff, broken, hissG);
     // particles
     for (var k = S.particles.length - 1; k >= 0; k--) {
@@ -945,34 +1040,30 @@ if (typeof document !== 'undefined') (function () {
     if (t >= RM.CLOCK[3]) enterFinale();
   }
   function enterFinale() {
-    S.mode = 'finale';
-    cv.dataset.mode = 'finale';
-    S.finalePhase = '';
-    S.burstFrame = -1; S.deadCut = false; S.flashDone = false;
-    S.ev = null; S.pre = null; S.cursor = null; A.duck(false);
-    A.stopLoop('boil'); A.hardStop();
-    A.playSfx('tape_stop', { vol: 0.9 });
-    A.startHiss(0.06);
+    S.mode = 'finale'; cv.dataset.mode = 'finale';
+    S.finalePhase = ''; S.cleanFinale = true; S.blackDone = false;
+    S.ev = null; S.pre = null; S.pendingEv = null; S.cursor = null; S.c = 0;
+    S.particles.length = 0;
+    A.duck(false); A.stopLoop('boil'); A.hardStop();
+    try { if (A.master) A.master.gain.setValueAtTime(0.7, A.ctx.currentTime); } catch (e) {}
+    // spotless reset: no pots, no queue, two clean regular guests, middle seat reserved for the photo
+    S.pots = [newPot(), newPot(), newPot()];
+    S.queue.length = 0;
+    S.seats = [cleanCustomer(0, 0), { kim: true, state: 'active', kimS: 0.78, bob: 0, seed: 5 }, cleanCustomer(2, 2)];
+    S.kimX = 1120; S.kimS = 0.78;
+    A.startBgm();
+    A.setWarp(1, 0, 20000, 0, 0);
   }
   function updateFinale() {
     var ph = RM.finalePhase(S.t);
     if (ph.id === S.finalePhase) return;
-    var prev = S.finalePhase;
     S.finalePhase = ph.id;
-    if (ph.id === 'tightenA') { A.startHeartbeat(); A.startBroken(); }
-    else if (ph.id === 'cutin1') A.playSfx('riser', { vol: 0.35, rate: 0.9 });
-    else if (ph.id === 'cutin2') A.playSfx('riser', { vol: 0.5, rate: 1.15 });
-    else if (ph.id === 'hold') { A.startRiser(); A.setRiserRate(0.7); }
-    else if (ph.id === 'burst') {
-      A.stopLoop('hb'); A.stopLoop('riser');
-      A.playSfx('tape_stop', { vol: 0.8, rate: 1.2 });
-      A.playSfx('impact', { vol: 1.0 });
-      A.playSfx('glitch', { vol: 0.7 });
-    } else if (ph.id === 'after') {
-      if (!S.deadCut) { A.hardStop(); S.deadCut = true; }
-      A.startHeartbeat(); A.setHeartbeatBpm(96); A.startHiss(0.05);
-    } else if (ph.id === 'end') {
-      try { if (A.master) A.master.gain.setTargetAtTime(0, A.ctx.currentTime, 0.6); } catch (e) {}
+    if (ph.id === 'scream') {
+      S.screamStarted = true;
+      A.startScreamMix();
+    } else if (ph.id === 'black') {
+      A.hardStop(); S.blackDone = true;
+      try { if (A.master) A.master.gain.setValueAtTime(0.7, A.ctx.currentTime); } catch (e) {}
     }
   }
 
@@ -988,135 +1079,75 @@ if (typeof document !== 'undefined') (function () {
     grad.addColorStop(1, 'rgba(0,0,0,' + strength + ')');
     g2.fillStyle = grad; g2.fillRect(0, 0, CW, CH);
   }
-  function drawSceneZoomed(g2, p, sceneOpts) {
-    g2.fillStyle = '#000'; g2.fillRect(0, 0, CW, CH);
-    g2.save();
-    g2.translate(CW / 2, CH / 2); g2.scale(p.zoom || 1, p.zoom || 1); g2.translate(-CW / 2, -CH / 2);
-    if ('filter' in g2) g2.filter = 'saturate(' + (1 - (p.desat || 0)) + ') contrast(' + (1 + (p.contrast || 0)) + ') brightness(' + (p.bright == null ? 1 : p.bright) + ')';
-    drawScene(g2, sceneOpts || {});
-    if ('filter' in g2) g2.filter = 'none';
-    g2.restore();
-    if (p.tint) { g2.fillStyle = p.tint; g2.fillRect(0, 0, CW, CH); }
-    if (p.irisR != null) iris(g2, p.irisR, 0.98);
-    if (p.scan) scanlines(g2, p.scan);
-  }
-  function drawBurstFace(g2, cx, cy, size) {
-    var im = A.faces && A.faces[3];
-    g2.fillStyle = '#060606'; g2.fillRect(0, 0, CW, CH);
-    if (im) {
-      g2.save();
-      g2.translate(cx, cy); g2.rotate(-0.08);
-      g2.drawImage(im, -size / 2, -size / 2, size, size);
-      g2.restore();
-    } else {
-      drawAltFace(g2, cx, cy, size * 0.34, 1);
+  function glitchShift(str) {
+    if (reduced) { g.fillStyle = 'rgba(0,0,0,0.1)'; g.fillRect(0, 0, CW, CH); return; }
+    var tmp = S.tearCanvas || (S.tearCanvas = document.createElement('canvas'));
+    if (tmp.width !== CW) { tmp.width = CW; tmp.height = CH; }
+    var tg = tmp.getContext('2d');
+    tg.drawImage(cv, 0, 0, CW, CH);
+    for (var sl = 0; sl < 6; sl++) {
+      var sy = sl * 90, dx = (sl % 2 ? 1 : -1) * Math.round((5 + sl * 4) * str);
+      g.drawImage(tmp, 0, sy, CW, 90, dx, sy, CW, 90);
     }
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(0.3, 0.18 * str);
+    g.drawImage(tmp, 9 * str, 0); g.restore();
   }
   function renderFinale() {
     var t = S.t, ph = RM.finalePhase(t), id = ph.id, k = ph.k;
-    if (id === 'cut') {
-      if (k < 0.12) { g.fillStyle = '#fff'; g.fillRect(0, 0, CW, CH); }
-      else { g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH); }
-      return;
-    }
-    if (id === 'tightenA') {
-      drawSceneZoomed(g, { zoom: 1 + 0.14 * k, desat: 0.5 * k, contrast: 0.2 * k, tint: 'rgba(110,130,170,' + (0.12 + 0.22 * k).toFixed(3) + ')',
-        irisR: (1 - 0.48 * k) * 640, scan: 0.25 + 0.3 * k }, { animT: S.t, tilt: 0.004 * k, bubblesBlack: 0, noCursor: true });
-      A.setHeartbeatBpm(52 + 12 * k);
-      return;
-    }
-    if (id === 'cutin1') {
-      g.fillStyle = '#0a0807'; g.fillRect(0, 0, CW, CH);
-      if (!drawDonggyunFace(g, 480, 270, 520, 1, 0.25)) {}
-      scanlines(g, 0.3 * (1 - k * 0.5));
-      return;
-    }
-    if (id === 'gap1' || id === 'gap2') { g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH); return; }
-    if (id === 'tightenB') {
-      var bb = k > 0.75 ? 3 : k > 0.5 ? 2 : k > 0.25 ? 1 : 0;
-      drawSceneZoomed(g, { zoom: 1.12 + 0.08 * k, desat: 0.5 + 0.35 * k, contrast: 0.2 + 0.1 * k, bright: 1 - 0.1 * k,
-        tint: 'rgba(95,115,160,' + (0.26 + 0.16 * k).toFixed(3) + ')', irisR: (0.66 - 0.24 * k) * 640, scan: 0.45 + 0.2 * k },
-        { animT: S.t, tilt: 0.004 + 0.006 * k, bubblesBlack: bb, noCursor: true });
-      A.setHeartbeatBpm(64 + 18 * k);
-      return;
-    }
-    if (id === 'cutin2') {
-      g.fillStyle = '#070605'; g.fillRect(0, 0, CW, CH);
-      drawDonggyunFace(g, 480, 280, 660, 2, 0.6);
-      scanlines(g, 0.35);
-      return;
-    }
-    if (id === 'hold') {
-      if (k > 0.887) {
-        var si = Math.floor((k - 0.887) / 0.037);
-        if (si % 2 === 0 && si < 6) {
-          drawSceneZoomed(g, { zoom: 1.26, desat: 0.8, contrast: 0.3, bright: 0.98, scan: 0.35 },
-            { animT: S.t, tilt: 0.012, bubblesBlack: 3, noCursor: true });
-        } else { g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH); }
-      } else {
-        drawSceneZoomed(g, { zoom: 1.2 + 0.04 * k, desat: 0.88, contrast: 0.32, bright: 0.38, tint: 'rgba(60,75,110,0.24)', irisR: 0.45 * 640, scan: 0.55 },
-          { animT: S.t, tilt: 0.012, bubblesBlack: 3, noCursor: true });
+    if (id === 'clean' || id === 'arrive') {
+      if (id === 'arrive') {
+        var e = k * k * (3 - 2 * k);
+        S.kimX = 1120 + (726 - 1120) * e;
+        S.kimS = 0.78 + 0.22 * e;
+        if (S.seats[1] && S.seats[1].kim) S.seats[1].kimS = S.kimS;
       }
-      A.setHeartbeatBpm(82 + 14 * k);
-      A.setRiserRate(0.7 + 0.8 * k);
+      drawScene(g, { animT: S.t, noCursor: true });
       return;
     }
-    if (id === 'burst') {
-      var frame = Math.min(41, Math.floor(k * 42));
-      if (frame < 2) { g.fillStyle = '#fff'; g.fillRect(0, 0, CW, CH); return; }
-      if (frame < 6) { drawBurstFace(g, 480, 270, 760); return; }
-      if (frame < 10) {
-        drawBurstFace(g, 480, 270, 760);
-        // tear slices + chroma + one invert frame
-        var tmp = S.burstCanvas || (S.burstCanvas = document.createElement('canvas'));
-        if (tmp.width !== CW) { tmp.width = CW; tmp.height = CH; }
-        var tg = tmp.getContext('2d');
-        tg.drawImage(cv, 0, 0, CW, CH);
-        var shift = reduced ? 4 : 24;
-        for (var sl = 0; sl < 4; sl++) {
-          var sy = sl * 135;
-          g.drawImage(tmp, 0, sy, CW, 135, sl % 2 ? shift : -shift, sy, CW, 135);
+    if (id === 'scream') {
+      var frame = Math.floor(k * 42);
+      var r = rnd(Math.floor(t / 40) * 31 + 5);
+      var jx = Math.round((r() - 0.5) * (reduced ? 6 : 26)), jy = Math.round((r() - 0.5) * (reduced ? 6 : 20));
+      var zoom = 1.04 + 0.3 * k + (frame % 2 ? 0.05 : 0);
+      g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH);
+      if (A.kimFull) {
+        var im = A.kimFull, iw = 720, ih = 960;
+        var sc = Math.max(CW / iw, CH / ih) * zoom;
+        var dw = iw * sc, dh = ih * sc;
+        g.save();
+        g.translate(CW / 2 + jx, CH / 2 + jy);
+        g.scale(frame % 3 === 0 ? -1 : 1, 1);
+        g.drawImage(im, -dw / 2, -dh / 2 - 40 * zoom, dw, dh);
+        g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = 0.32; g.drawImage(im, -dw / 2 + 16, -dh / 2 - 40 * zoom, dw, dh);
+        g.globalAlpha = 0.22; g.drawImage(im, -dw / 2 - 16, -dh / 2 - 40 * zoom, dw, dh);
+        g.restore();
+        if (!reduced && (frame % 4 === 0 || frame % 7 === 0)) {
+          var tmp = S.burstCanvas || (S.burstCanvas = document.createElement('canvas'));
+          if (tmp.width !== CW) { tmp.width = CW; tmp.height = CH; }
+          var tg = tmp.getContext('2d');
+          tg.drawImage(cv, 0, 0, CW, CH);
+          for (var sl = 0; sl < 4; sl++) { var sy = sl * 135, sh = (frame % 2 ? 1 : -1) * (10 + frame * 2 % 26); g.drawImage(tmp, 0, sy, CW, 135, sh, sy, CW, 135); }
         }
-        g.save(); g.globalCompositeOperation = 'lighter';
-        g.globalAlpha = 0.3; g.drawImage(tmp, reduced ? 4 : 14, 0);
-        g.globalAlpha = 0.22; g.drawImage(tmp, reduced ? -4 : -14, 0);
-        g.restore();
-        if (frame === 8) { g.save(); g.globalCompositeOperation = 'difference'; g.fillStyle = '#fff'; g.fillRect(0, 0, CW, CH); g.restore(); }
-        return;
-      }
-      if (frame < 13) {
-        var jx = (frame % 2 ? 2 : -2), jy = (frame % 2 ? -1 : 1);
-        drawBurstFace(g, 480 + jx, 270 + jy, 730);
-        scanlines(g, 0.55);
-        iris(g, 640, 0.85);
-        return;
-      }
-      if (!S.deadCut) { A.hardStop(); S.deadCut = true; }
-      g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH);
-      return;
-    }
-    if (id === 'after') {
-      g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH);
-      if (!S.flashDone && k >= 0.49) {
-        S.flashDone = true;
-        S.flashUntil = t + 90;
-      }
-      if (S.flashUntil && t < S.flashUntil) {
-        g.save(); if ('filter' in g) g.filter = 'saturate(0.4) brightness(1.7) contrast(1.1)';
-        drawScene(g, { animT: 0, emptyShop: true, noCursor: true });
-        if ('filter' in g) g.filter = 'none';
-        g.fillStyle = 'rgba(255,255,255,0.32)'; g.fillRect(0, 0, CW, CH);
-        g.restore();
-        scanlines(g, 0.3);
-      }
-      A.setHeartbeatBpm(96 - 56 * k);
-      return;
-    }
-    if (id === 'end') {
-      g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH);
+      } else { g.fillStyle = '#2a0d0b'; g.fillRect(0, 0, CW, CH); }
+      // chromatic split: red and cyan ghost copies
+      var tc = S.screamCanvas || (S.screamCanvas = document.createElement('canvas'));
+      if (tc.width !== CW) { tc.width = CW; tc.height = CH; }
+      var tcg = tc.getContext('2d');
+      tcg.globalCompositeOperation = 'source-over'; tcg.drawImage(cv, 0, 0, CW, CH);
+      tcg.globalCompositeOperation = 'multiply'; tcg.fillStyle = 'rgb(255,70,60)'; tcg.fillRect(0, 0, CW, CH);
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(tc, 14, 0); g.restore();
+      tcg.globalCompositeOperation = 'source-over'; tcg.drawImage(cv, 0, 0, CW, CH);
+      tcg.globalCompositeOperation = 'multiply'; tcg.fillStyle = 'rgb(60,225,255)'; tcg.fillRect(0, 0, CW, CH);
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(tc, -14, 0); g.restore();
+      scanlines(g, 0.42);
+      if (frame < 3) { g.fillStyle = 'rgba(255,255,255,' + (frame === 0 ? 0.85 : frame === 1 ? 0.5 : 0.25) + ')'; g.fillRect(0, 0, CW, CH); }
+      if (frame % 9 === 4) { g.save(); g.globalCompositeOperation = 'difference'; g.fillStyle = '#fff'; g.fillRect(0, 0, CW, CH); g.restore(); }
+      if (k > 0.9) { g.fillStyle = 'rgba(0,0,0,' + ((k - 0.9) / 0.1).toFixed(3) + ')'; g.fillRect(0, 0, CW, CH); }
       return;
     }
     g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH);
+    if (!S.blackDone) { A.hardStop(); S.blackDone = true; }
   }
   function renderPlay() {
     drawScene(g, { animT: S.animT });
@@ -1131,18 +1162,8 @@ if (typeof document !== 'undefined') (function () {
     // post fx events
     if (S.ev) {
       var id = S.ev.id;
-      if (id === 'screen_tear' && !reduced) {
-        var tmp = S.tearCanvas || (S.tearCanvas = document.createElement('canvas'));
-        if (tmp.width !== CW) { tmp.width = CW; tmp.height = CH; }
-        var tg = tmp.getContext('2d');
-        tg.drawImage(cv, 0, 0, CW, CH);
-        for (var sl = 0; sl < 6; sl++) {
-          var sy = sl * 90, dx = (sl % 2 ? 1 : -1) * (6 + sl * 3);
-          g.drawImage(tmp, 0, sy, CW, 90, dx, sy, CW, 90);
-        }
-      } else if (id === 'screen_tear') {
-        g.fillStyle = 'rgba(0,0,0,0.15)'; g.fillRect(0, 0, CW, CH);
-      } else if (id === 'crt_flash') {
+      if (id === 'screen_tear') glitchShift(1.5);
+      else if (id === 'crt_flash') {
         g.save(); g.globalCompositeOperation = 'difference'; g.globalAlpha = reduced ? 0.15 : 0.55; g.fillStyle = '#fff'; g.fillRect(0, 0, CW, CH); g.restore();
       } else if (id === 'memory_tiles') {
         var cols = ['#ff2a6d', '#2de2e6', '#1a1a1a'];
@@ -1152,6 +1173,12 @@ if (typeof document !== 'undefined') (function () {
         }
         g.restore();
       }
+    }
+    // day 3 automatic micro-glitches
+    if (RM.dayAt(S.t) === 3) {
+      var mp = S.t % 2900;
+      if (mp < 65) glitchShift(0.8 + 0.4 * Math.sin(S.t * 0.7));
+      else if (mp > 1300 && mp < 1326) { g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(0, 80 + (mp - 1300) * 12, CW, 30); }
     }
   }
   function renderIntro() {
