@@ -83,7 +83,7 @@ if (typeof document !== 'undefined') (function () {
   var ICON_PHOTOS = ['ph_hand','ph_liver','ph_brain','ph_heart'];
   var DAY_TEXT = ['', '1일차', '2일차', '3일차'];
   var TITLE = '동균의 라면가게';
-  var NAME_TAG = '동균';
+  var NAME_TAG = '??';
   var WON = '₩';
   var C = { cream:'#fff1dc', pink:'#ffd3c2', wood:'#b46a3c', woodDark:'#7a4426', ink:'#4a2c1a', teal:'#67b8a8',
             red:'#e0553f', green:'#5fae5a', yellow:'#f4c34f', white:'#fffaf0', blue:'#8ecae6' };
