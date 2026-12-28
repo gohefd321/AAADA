@@ -5,13 +5,18 @@ const OBS_CAUGHT = { freeze: 1200, hand: 1200, black: 600, frames: 36 };
 const OBS_VIDEO = { fps: 25, rw: 480, rh: 270, upW: 960, upH: 540, levels: 32, blocks: 8, ghost: 0.18,
   lumaNoise: 10, blockJitter: 4, chromaShift: 1, stutterGap: [7000, 11000], stutterDur: 500, stutterFps: 20 };
 const OBS_MAPS = [
-  { id: 'nuclear',  name: '동균 원자력 발전소', cams: ['제어실', '원자로 홀', '터빈 홀', '복도'], count: 16, patienceMul: 1.0 },
-  { id: 'hospital', name: '어몽병원',         cams: ['병실', '복도', '수술실', '영안실'],       count: 19, patienceMul: 0.88 },
-  { id: 'school',   name: '청담고등학교',     cams: ['교실', '복도', '체육관', '화장실'],       count: 22, patienceMul: 0.78 }
+  { id: 'nuclear',  name: '동균 원자력 발전소', cams: ['제어실', '원자로 홀', '터빈 홀', '복도'], count: 28, patienceMul: 1.0 },
+  { id: 'hospital', name: '어몽병원',         cams: ['병실', '복도', '수술실', '영안실'],       count: 30, patienceMul: 0.88 },
+  { id: 'school',   name: '청담고등학교',     cams: ['교실', '복도', '체육관', '화장실'],       count: 32, patienceMul: 0.78 }
 ];
 const OBS_TIER_BASE = { 1: 24000, 2: 17000, 3: 12000 };
 const OBS_MIN_PATIENCE = 7000;
-const OBS_WRONG_PENALTY = 5000;
+const OBS_CLOCK = { startSec: 22 * 3600, endSec: 6 * 3600, rate: 48 }; // 22:00:00 → 06:00:00 (game seconds per real second)
+const OBS_REPORT = { delay: 4000, cdOk: 1500, cdWrong: 9000 };
+const OBS_CATS = [
+  { id: 'move', label: '움직임' }, { id: 'gone', label: '사라짐' }, { id: 'new', label: '생김' },
+  { id: 'change', label: '바뀜' }, { id: 'cam', label: '카메라' }, { id: 'sound', label: '소리' }
+];
 const OBS_QUIET_TAIL = 32000;
 const OBS_REQUIRED = {
   nuclear:  ['grow_chair', 'nuc_whisper', 'nuc_ramen', 'nuc_fig_reactor'],
@@ -36,6 +41,10 @@ const OBS_ANOM = {
     { id: 'nuc_door_ajar', tier: 1, cams: [3], kind: 'move', arg: { prop: 'doorA', rotY: 0.75 } },
     { id: 'grow_chair', tier: 1, cams: [0], kind: 'grow', arg: { prop: 'chair_ctrl' } },
     { id: 'nuc_flicker', tier: 1, cams: [2, 3], kind: 'lamp', arg: { lights: 'flicker' } },
+    { id: 'nuc_chair_turn', tier: 1, cams: [0], kind: 'move', arg: { prop: 'chair_ctrl', rotY: 0.55 } },
+    { id: 'nuc_helmet', tier: 1, cams: [0], kind: 'clone', arg: { prop: 'helmet' } },
+    { id: 'nuc_doorB', tier: 1, cams: [3], kind: 'move', arg: { prop: 'doorB', rotY: -0.7 } },
+    { id: 'nuc_valve_spin', tier: 1, cams: [1], kind: 'spin', arg: { prop: 'valve', axis: 'z', speed: 1.1 } },
     { id: 'nuc_monitor_static', tier: 2, cams: [0], kind: 'swap', arg: { mat: 'screen_wall', tex: 'static' } },
     { id: 'nuc_clock_back', tier: 2, cams: [0], kind: 'spin', arg: { prop: 'clockHands', axis: 'z', speed: -1.6 } },
     { id: 'nuc_pipe_leak', tier: 2, cams: [1], kind: 'toggle', arg: { prop: 'leakPlane', on: true } },
@@ -43,9 +52,16 @@ const OBS_ANOM = {
     { id: 'nuc_hand_ctrl', tier: 2, cams: [0], kind: 'hand', arg: { prop: 'hand_ctrl' } },
     { id: 'nuc_ramen', tier: 2, cams: [3], kind: 'ramen', arg: {} },
     { id: 'nuc_whisper', tier: 2, cams: [0, 1, 2, 3], kind: 'whisper', arg: { story: 0 } },
+    { id: 'nuc_chair_shift', tier: 2, cams: [0], kind: 'move', arg: { prop: 'chair_ctrl', pos: [0.75, 0, 0.25] } },
+    { id: 'nuc_chair_corr', tier: 2, cams: [3], kind: 'clone', arg: { prop: 'chair_corr' } },
+    { id: 'nuc_screen_flat', tier: 2, cams: [0], kind: 'swap', arg: { mat: 'screen_wall', tex: 'flat' } },
+    { id: 'nuc_clock_fast', tier: 2, cams: [0], kind: 'spin', arg: { prop: 'clockHands', axis: 'z', speed: 0.7 } },
+    { id: 'nuc_photo_kim', tier: 2, cams: [0], kind: 'swap', arg: { mat: 'photo_ctrl', tex: 'kim' } },
+    { id: 'nuc_hand_reactor', tier: 2, cams: [1], kind: 'hand', arg: { prop: 'hand_reactor' } },
     { id: 'nuc_extra_door', tier: 3, cams: [3], kind: 'clone', arg: { prop: 'extraDoor' } },
     { id: 'nuc_floor_open', tier: 3, cams: [1], kind: 'toggle', arg: { prop: 'floorHole', on: true } },
-    { id: 'nuc_fig_reactor', tier: 3, cams: [1], kind: 'figure', arg: { prop: 'fig_kim_reactor' } }
+    { id: 'nuc_fig_reactor', tier: 3, cams: [1], kind: 'figure', arg: { prop: 'fig_kim_reactor' } },
+    { id: 'nuc_fig_ctrl2', tier: 3, cams: [0], kind: 'figure', arg: { prop: 'fig_kim_ctrl2' } }
   ],
   hospital: [
     { id: 'hos_curtain', tier: 1, cams: [0], kind: 'toggle', arg: { prop: 'curtain', on: false } },
@@ -57,6 +73,11 @@ const OBS_ANOM = {
     { id: 'hos_tray', tier: 1, cams: [2], kind: 'move', arg: { prop: 'trayKit', rotY: 0.9, pos: [0.35, 0, 0] } },
     { id: 'grow_chair', tier: 1, cams: [0], kind: 'grow', arg: { prop: 'chair_wait' } },
     { id: 'hos_bed_moved', tier: 1, cams: [0], kind: 'move', arg: { prop: 'bedA', pos: [0.7, 0, 0] } },
+    { id: 'hos_chair_move', tier: 1, cams: [0], kind: 'move', arg: { prop: 'chair_wait', pos: [0.55, 0, -0.15] } },
+    { id: 'hos_chair_turn', tier: 1, cams: [0], kind: 'move', arg: { prop: 'chair_wait', rotY: 0.95 } },
+    { id: 'hos_wheel_far', tier: 1, cams: [1], kind: 'move', arg: { prop: 'wheelchair', pos: [-0.9, 0, -1.2] } },
+    { id: 'hos_wheel_turn', tier: 1, cams: [1], kind: 'move', arg: { prop: 'wheelchair', rotY: -1.5 } },
+    { id: 'hos_medcart', tier: 1, cams: [0], kind: 'clone', arg: { prop: 'medCart' } },
     { id: 'hos_monitor_flat', tier: 2, cams: [2], kind: 'swap', arg: { mat: 'screen_vitals', tex: 'flat' } },
     { id: 'hos_lamp_swing', tier: 2, cams: [2], kind: 'spin', arg: { prop: 'surgicalLamp', axis: 'x', speed: 0.9, amp: 0.16 } },
     { id: 'hos_body_sit', tier: 2, cams: [0], kind: 'sit', arg: { prop: 'bodyB' } },
@@ -64,9 +85,18 @@ const OBS_ANOM = {
     { id: 'hos_hand_ward', tier: 2, cams: [0], kind: 'hand', arg: { prop: 'hand_ward' } },
     { id: 'hos_ramen', tier: 2, cams: [1], kind: 'ramen', arg: {} },
     { id: 'hos_whisper', tier: 2, cams: [0, 1, 2, 3], kind: 'whisper', arg: { story: 1 } },
+    { id: 'hos_bed_moved2', tier: 2, cams: [0], kind: 'move', arg: { prop: 'bedA', pos: [-0.5, 0, 0.35] } },
+    { id: 'hos_body_appear', tier: 2, cams: [0], kind: 'clone', arg: { prop: 'bodyB' } },
+    { id: 'hos_monitor_noise', tier: 2, cams: [2], kind: 'swap', arg: { mat: 'screen_vitals', tex: 'static' } },
+    { id: 'hos_clock_spin', tier: 2, cams: [2], kind: 'spin', arg: { prop: 'clockHands', axis: 'z', speed: 0.9 } },
+    { id: 'hos_tray_move2', tier: 2, cams: [2], kind: 'move', arg: { prop: 'trayKit', pos: [-0.55, 0, 0.3] } },
+    { id: 'hos_chair_extra', tier: 2, cams: [2], kind: 'clone', arg: { prop: 'chair_extra' } },
+    { id: 'hos_doorB', tier: 2, cams: [1], kind: 'move', arg: { prop: 'doorB', rotY: -0.6 } },
     { id: 'hos_drawer_open', tier: 3, cams: [3], kind: 'move', arg: { prop: 'drawerA', pos: [0, 0, 0.55] } },
     { id: 'hos_kim_morgue', tier: 3, cams: [3], kind: 'figure', arg: { prop: 'fig_kim_morgue' } },
-    { id: 'hos_window_face', tier: 3, cams: [0], kind: 'figure', arg: { prop: 'fig_window_face' } }
+    { id: 'hos_window_face', tier: 3, cams: [0], kind: 'figure', arg: { prop: 'fig_window_face' } },
+    { id: 'hos_drawerB', tier: 3, cams: [3], kind: 'move', arg: { prop: 'drawerB', pos: [0, 0, 0.42] } },
+    { id: 'hos_kim_corridor2', tier: 3, cams: [1], kind: 'figure', arg: { prop: 'fig_kim_corridor2' } }
   ],
   school: [
     { id: 'sch_desk_shift', tier: 1, cams: [0], kind: 'move', arg: { prop: 'deskRowC', pos: [0.55, 0, 0] } },
@@ -77,6 +107,10 @@ const OBS_ANOM = {
     { id: 'grow_chair', tier: 1, cams: [0], kind: 'grow', arg: { prop: 'chair_student' } },
     { id: 'sch_extinguisher', tier: 1, cams: [1], kind: 'move', arg: { prop: 'extinguisher', pos: [0.6, 0, 0.2] } },
     { id: 'sch_ball', tier: 1, cams: [2], kind: 'toggle', arg: { prop: 'ball', on: true } },
+    { id: 'sch_trophy_turn', tier: 1, cams: [1], kind: 'move', arg: { prop: 'trophy', rotY: 0.7 } },
+    { id: 'sch_book_extra', tier: 1, cams: [0], kind: 'clone', arg: { prop: 'book_extra' } },
+    { id: 'sch_chair_corr', tier: 1, cams: [1], kind: 'clone', arg: { prop: 'chair_corr_s' } },
+    { id: 'sch_trash_move', tier: 1, cams: [3], kind: 'move', arg: { prop: 'trash', pos: [-0.7, 0, 0.35] } },
     { id: 'sch_chalk', tier: 2, cams: [0], kind: 'swap', arg: { mat: 'blackboard', tex: 'chalk' } },
     { id: 'sch_clock_back', tier: 2, cams: [0], kind: 'spin', arg: { prop: 'clockHands', axis: 'z', speed: -1.6 } },
     { id: 'sch_kim_seat', tier: 2, cams: [0], kind: 'figure', arg: { prop: 'fig_kim_seat' } },
@@ -86,11 +120,21 @@ const OBS_ANOM = {
     { id: 'sch_ramen', tier: 2, cams: [0], kind: 'ramen', arg: {} },
     { id: 'sch_whisper', tier: 2, cams: [0, 1, 2, 3], kind: 'whisper', arg: { story: 2 } },
     { id: 'sch_mirror_kim', tier: 2, cams: [3], kind: 'figure', arg: { prop: 'mirror' } },
+    { id: 'sch_clock_fast', tier: 2, cams: [0], kind: 'spin', arg: { prop: 'clockHands', axis: 'z', speed: 0.8 } },
+    { id: 'sch_desk_shift2', tier: 2, cams: [0], kind: 'move', arg: { prop: 'deskRowC', pos: [-0.55, 0, 0.32] } },
+    { id: 'sch_notice_chalk', tier: 2, cams: [1], kind: 'swap', arg: { mat: 'noticePhoto', tex: 'chalk' } },
+    { id: 'sch_cone_gym', tier: 2, cams: [2], kind: 'clone', arg: { prop: 'cone_gym' } },
+    { id: 'sch_hoop_swing2', tier: 2, cams: [2], kind: 'spin', arg: { prop: 'hoop', axis: 'z', speed: 1.3, amp: 0.24 } },
+    { id: 'sch_bleachers', tier: 2, cams: [2], kind: 'move', arg: { prop: 'bleachers', pos: [0.45, 0, 0] } },
+    { id: 'sch_sink_move', tier: 2, cams: [3], kind: 'move', arg: { prop: 'sinkA', pos: [0, 0, 0.4] } },
+    { id: 'sch_hand_mirror', tier: 2, cams: [3], kind: 'hand', arg: { prop: 'hand_mirror' } },
     { id: 'sch_stall', tier: 3, cams: [3], kind: 'move', arg: { prop: 'stallDoor', rotY: 1.5 } },
     { id: 'sch_kim_stage', tier: 3, cams: [2], kind: 'figure', arg: { prop: 'fig_kim_stage' } },
     { id: 'sch_kim_gym', tier: 3, cams: [2], kind: 'figure', arg: { prop: 'fig_kim_gym' } },
     { id: 'sch_window_shadow', tier: 3, cams: [0], kind: 'figure', arg: { prop: 'fig_window_shadow' } },
-    { id: 'sch_extra_desk', tier: 3, cams: [0], kind: 'clone', arg: { prop: 'extraDesk' } }
+    { id: 'sch_extra_desk', tier: 3, cams: [0], kind: 'clone', arg: { prop: 'extraDesk' } },
+    { id: 'sch_fig_window2', tier: 3, cams: [0], kind: 'figure', arg: { prop: 'fig_window_shadow2' } },
+    { id: 'sch_stall2', tier: 3, cams: [3], kind: 'move', arg: { prop: 'stallDoor2', rotY: -1.25 } }
   ]
 };
 
@@ -130,10 +174,29 @@ function planAnomalies(mapId, seed) {
   return out;
 }
 
-const OBS = { OBS_DURATION, OBS_CAUGHT, OBS_VIDEO, OBS_MAPS, OBS_TIER_BASE, OBS_MIN_PATIENCE, OBS_WRONG_PENALTY,
+function obsFmtClock(elapsedMs) {
+  var t = OBS_CLOCK.startSec + Math.floor((elapsedMs || 0) / 1000 * OBS_CLOCK.rate);
+  t = ((t % 86400) + 86400) % 86400;
+  return String(Math.floor(t / 3600)).padStart(2, '0') + ':' + String(Math.floor(t % 3600 / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}
+function obsAnomCat(def) {
+  switch (def.kind) {
+    case 'move': case 'spin': case 'grow': case 'sit': return 'move';
+    case 'toggle': return def.arg && def.arg.on ? 'new' : 'gone';
+    case 'clone': case 'figure': case 'hand': case 'sound': return 'new';
+    case 'swap': case 'lamp': return 'change';
+    case 'ramen': case 'tilt': return 'cam';
+    case 'whisper': return 'sound';
+    default: return 'change';
+  }
+}
+
+const OBS = { OBS_DURATION, OBS_CAUGHT, OBS_VIDEO, OBS_MAPS, OBS_TIER_BASE, OBS_MIN_PATIENCE, OBS_CLOCK, OBS_REPORT, OBS_CATS,
   OBS_QUIET_TAIL, OBS_REQUIRED, OBS_KINDS, OBS_STORIES, OBS_MESSAGES, OBS_BTN, OBS_ANOM,
-  obsClamp, obsRng, obsFmtTime, obsMapById, obsAnomDef, planAnomalies };
+  obsClamp, obsRng, obsFmtTime, obsFmtClock, obsAnomCat, obsMapById, obsAnomDef, planAnomalies };
 if (typeof module !== 'undefined' && module.exports) module.exports = OBS;
+
+
 
 
 
@@ -249,11 +312,19 @@ function C(parent, rt, rb, h, seg, mat, x, y, z) { var m = new THREE.Mesh(new TH
 function S(parent, r, mat, x, y, z) { var m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat); m.position.set(x, y, z); parent.add(m); return m; }
 function G(parent, x, y, z) { var grp = new THREE.Group(); grp.position.set(x || 0, y || 0, z || 0); parent.add(grp); return grp; }
 function REG(w, name, obj) { w.props[name] = obj; return obj; }
-function useModel(id, parent, x, y, z, ry, s) {
+var MODEL_LIFT = {};
+function modelLift(id) {
+  if (MODEL_LIFT[id] !== undefined) return MODEL_LIFT[id];
+  var l = 0;
+  if (MODELS[id]) { var b = new THREE.Box3().setFromObject(MODELS[id]); if (b.min.y < -0.02) l = -b.min.y; }
+  MODEL_LIFT[id] = l; return l;
+}
+function useModel(id, parent, x, y, z, ry, s, noLift) {
   var grp = new THREE.Group(); grp.position.set(x || 0, y || 0, z || 0); grp.rotation.y = ry || 0; var sc = s || 1; grp.scale.setScalar(sc);
   var m = MODELS[id];
   if (m) {
     var c = m.clone(true);
+    if (!noLift) { var lft = modelLift(id); if (lft) c.position.y += lft; }
     c.traverse(function (o) {
       if (!o.isMesh || !o.material) return;
       var conv = function (mm) {
@@ -384,11 +455,19 @@ function buildNuclear() {
   B(r0.grp, 1.2, 2.1, 0.05, TM(null, { color: 0x2d3c44, transparent: true, opacity: 0.35, rough: 0.15 }), -3.4, 1.2, -1.7, 0.5);
   addHand(w, r0.grp, 'hand_ctrl', -3.32, 1.45, -1.66, 0.5 + Math.PI, 0, 1.05);
   addFig(w, r0.grp, 'fig_kim_ctrl', 'g_kim_fig', 0.72, 1.95, -3.5, 1.2, r0.zb + 0.3, 0.25, 0.9);
+  var helm = G(r0.grp, 1.55, 0.97, -2.15); REG(w, 'helmet', helm); helm.visible = false;
+  S(helm, 0.115, TM(null, { color: 0xe9a12a, rough: 0.4 }), 0, 0.07, 0).scale.y = 0.72;
+  C(helm, 0.18, 0.2, 0.022, 16, TM(null, { color: 0xe9a12a, rough: 0.45 }), 0, 0.02, 0);
+  B(helm, 0.05, 0.03, 0.2, TM(null, { color: 0xe9a12a, rough: 0.45 }), 0, 0.055, 0.02);
+  var photoMat = swappable(w, 'photo_ctrl', new THREE.MeshLambertMaterial({ map: TEX.g_blackboard, color: 0x8a8f96 }), TEX.g_blackboard);
+  B(r0.grp, 0.62, 0.8, 0.05, TM(null, { color: 0x2a2420, rough: 0.6 }), -2.45, 2.15, r0.zb + 0.03);
+  P(r0.grp, 0.5, 0.64, photoMat, -2.45, 2.15, r0.zb + 0.065, 0, 0, 0);
+  addFig(w, r0.grp, 'fig_kim_ctrl2', 'g_kim_fig', 0.6, 1.7, 1.95, 1.05, r0.zb + 0.3, -0.2, 0.85);
   // extras: cabinets, pipes, vent, hazard strip, lamp
   B(r0.grp, 1.3, 2.0, 0.45, TM('metal_plates', { rough: 0.55, metal: 0.3 }), 3.6, 1.0, -1.2);
   B(r0.grp, 1.4, 0.06, 0.5, TM('dark_floor', { rough: 0.5 }), 3.6, 2.02, -1.2);
-  useModel('hanging_industrial_lamp', r0.grp, -1.7, 2.45, -1.1, 0.4, 1.0);
-  useModel('hanging_industrial_lamp', r0.grp, 1.6, 2.45, -1.7, -0.2, 1.0);
+  useModel('hanging_industrial_lamp', r0.grp, -1.7, 3.12, -1.1, 0.4, 1.0, true);
+  useModel('hanging_industrial_lamp', r0.grp, 1.6, 3.12, -1.7, -0.2, 1.0, true);
   wallPipe(r0, -4.4, 4.4, 3.05, r0.zb + 0.1);
   wallPipe(r0, -4.4, 4.4, 2.95, r0.zb + 0.16);
   P(r0.grp, 6.0, 0.28, TM('g_hazard', { rough: 0.8 }), 0, 0.014, 0.2, -Math.PI / 2, 0, 0);
@@ -418,6 +497,12 @@ function buildNuclear() {
   // pipes + stairs
   useModel('modular_industrial_pipes_01', r1.grp, -3.3, 0, -2.6, 0.35, 1.0);
   useModel('modular_industrial_pipes_01', r1.grp, 3.2, 0, -2.7, -0.5, 1.0);
+  var valve = G(r1.grp, 1.9, 1.45, -1.35); REG(w, 'valve', valve);
+  var vt = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.032, 8, 20), TM(null, { color: 0xb03024, metal: 0.4, rough: 0.45 })); valve.add(vt);
+  B(valve, 0.4, 0.035, 0.035, TM(null, { color: 0x9a2a20, metal: 0.4 }), 0, 0, 0.01);
+  B(valve, 0.035, 0.4, 0.035, TM(null, { color: 0x9a2a20, metal: 0.4 }), 0, 0, 0.01);
+  C(valve, 0.05, 0.05, 0.06, 10, TM(null, { color: 0x333a3e, metal: 0.5 }), 0, 0, -0.02);
+  addHand(w, r1.grp, 'hand_reactor', 4.43, 1.7, -0.9, -Math.PI / 2, 0, 1.25);
   for (var si = 0; si < 5; si++) B(r1.grp, 1.2, 0.1, 0.32, TM('metal_plates', { rough: 0.55, metal: 0.3 }), -4.0, 0.25 + si * 0.42, -0.4 - si * 0.26);
   // hazard floor stripe + railing posts foreground
   P(r1.grp, 7.4, 0.34, TM('g_hazard', { rough: 0.85 }), 0, 0.014, 0.6, -Math.PI / 2, 0, 0);
@@ -460,8 +545,8 @@ function buildNuclear() {
   B(r2.grp, 1.5, 1.9, 0.55, TM('metal_plates', { rough: 0.5, metal: 0.3 }), -3.6, 0.95, -0.9, 0.4);
   for (var vi = 0; vi < 5; vi++) B(r2.grp, 0.07, 0.05, 0.03, TM(null, { color: 0x55ff88, emissive: 0x2faa55, ei: 1.1 }), -3.98 + vi * 0.18, 1.4, -0.66 + vi * 0.07);
   for (var gi2 = 0; gi2 < 2; gi2++) { var wheel = G(r2.grp, 3.4 + gi2 * 0.7, 1.3, -0.2); wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 18), TM(null, { color: 0xa02a22, metal: 0.4, rough: 0.5 }))); wheel.rotation.y = 0.3; }
-  useModel('hanging_industrial_lamp', r2.grp, -1.5, 3.0, -1.2, 0.5, 1.1);
-  useModel('hanging_industrial_lamp', r2.grp, 1.8, 3.0, -1.8, -0.4, 1.1);
+  useModel('hanging_industrial_lamp', r2.grp, -1.5, 3.72, -1.2, 0.5, 1.1, true);
+  useModel('hanging_industrial_lamp', r2.grp, 1.8, 3.72, -1.8, -0.4, 1.1, true);
   P(r2.grp, 2.2, 1.1, TM('g_monitor_ui', { rough: 0.4, emissive: 0x0a1a26, ei: 0.7 }), 3.5, 2.5, r2.zb + 0.05, 0, 0, 0);
   // ---------------- CAM 3: 복도 ----------------
   var r3 = room(w, 3, { W: 4.4, D: 13, H: 2.9, floor: 'linoleum', wall: 'plaster', wallTint: 0xb0b3b8, lights: [[0, 2.7, -1.2, 0xffe2bc, 0.8, 12], [0, 2.7, -6.6, 0xffd9a8, 0.7, 12]] });
@@ -480,16 +565,17 @@ function buildNuclear() {
   door(w, r3.grp, null, -2.12, -5.2, 1, false).rotation.y = 0;
   door(w, r3.grp, null, -2.12, -8.2, 1, false);
   door(w, r3.grp, null, 2.12, -1.0, 1, false).rotation.y = Math.PI;
-  door(w, r3.grp, null, 2.12, -6.0, 1, false).rotation.y = Math.PI;
+  door(w, r3.grp, 'doorB', 2.12, -6.0, 1, false).rotation.y = Math.PI;
   door(w, r3.grp, 'extraDoor', 2.12, -3.6, 1, false).rotation.y = Math.PI;
   w.props.extraDoor.visible = false;
   // end exit sign + fixture
   P(r3.grp, 0.8, 0.3, new THREE.MeshBasicMaterial({ color: 0x1a8a50 }), 0, 2.45, r3.zb + 0.06, 0, 0, 0);
   B(r3.grp, 4.4, 0.05, 0.5, TM('dark_floor', { rough: 0.7 }), 0, 0.02, r3.zc);
   P(r3.grp, 4.4, 0.3, TM('g_hazard', { rough: 0.85 }), 0, 0.016, 0.9, -Math.PI / 2, 0, 0);
-  useModel('hanging_industrial_lamp', r3.grp, 0, 2.5, -0.9, 0, 0.9);
-  useModel('hanging_industrial_lamp', r3.grp, 0, 2.5, -5.4, 0.3, 0.9);
+  useModel('hanging_industrial_lamp', r3.grp, 0, 2.84, -0.9, 0, 0.9, true);
+  useModel('hanging_industrial_lamp', r3.grp, 0, 2.84, -5.4, 0.3, 0.9, true);
   extBox(w, r3, -1.9, -0.2);
+  var cc = useModel('ArmChair_01', r3.grp, 1.15, 0, -4.6, 1.3, 0.92); cc.visible = false; REG(w, 'chair_corr', cc);
   B(r3.grp, 0.5, 0.6, 0.4, TM('metal_plates', { rough: 0.55, metal: 0.3 }), 1.8, 0.3, -3.2);
   addFig(w, r3.grp, 'fig_kim_corridor', 'g_kim_fig', 0.6, 1.75, 0.1, 0.95, -11.4, 0, 0.65);
   w.note = 'nuclear';
@@ -523,9 +609,11 @@ function buildHospital() {
   B(body, 0.42, 0.34, 0.9, TM(null, { color: 0x9aa7a2, rough: 0.9 }), 0, -0.08, 0.25);
   S(body, 0.13, TM(null, { color: 0x8d9a98, rough: 0.8 }), 0, 0.12, -0.28);
   B(body, 0.5, 0.08, 1.0, TM(null, { color: 0xdfe7e4, rough: 0.95 }), 0, -0.16, 0.15);
-  // curtain (toggle)
+  // curtain (toggle): pleated panels hanging from a rail
   B(r0.grp, 4.4, 0.05, 0.05, TM(null, { color: 0x8f989c, metal: 0.4 }), -0.4, 2.46, -1.15);
-  var curtain = P(r0.grp, 2.3, 1.95, TM('plaster', { rough: 0.95, color: 0xbfd3d8, double: true }), -1.55, 1.47, -1.15, 0, 0.06, 0); REG(w, 'curtain', curtain);
+  var curtG = G(r0.grp, -1.62, 0, -1.15); REG(w, 'curtain', curtG);
+  var curtMat = TM('plaster', { rough: 0.95, color: 0x9fc2c8, double: true });
+  for (var cp = 0; cp < 7; cp++) P(curtG, 0.36, 1.95, curtMat, -0.98 + cp * 0.32, 1.47, (cp % 2 ? 0.035 : -0.035), 0, 0, cp % 2 ? 0.02 : -0.02);
   // IV pole with swappable bag
   var ivMat = swappable(w, 'ivBag', new THREE.MeshStandardMaterial({ map: null, color: 0xd7e8e8, transparent: true, opacity: 0.85, roughness: 0.25 }), null);
   C(r0.grp, 0.025, 0.025, 1.9, 8, TM(null, { color: 0x9aa2a6, metal: 0.6, rough: 0.35 }), -0.55, 0.95, -1.9);
@@ -539,6 +627,10 @@ function buildHospital() {
   // chair_wait (grow) + second chair
   var cw = useModel('plastic_monobloc_chair_01', r0.grp, 2.35, 0, -0.45, -0.5, 1.0); REG(w, 'chair_wait', cw);
   useModel('plastic_monobloc_chair_01', r0.grp, 3.1, 0, 0.55, -0.2, 1.0);
+  var mc = G(r0.grp, -2.85, 0, -1.15); REG(w, 'medCart', mc); mc.visible = false;
+  B(mc, 0.52, 0.74, 0.44, TM('metal_plates', { rough: 0.45, metal: 0.4 }), 0, 0.5, 0);
+  for (var mci = 0; mci < 3; mci++) { B(mc, 0.44, 0.16, 0.03, TM(null, { color: 0xb9c2c6, metal: 0.3, rough: 0.5 }), 0, 0.3 + mci * 0.2, 0.23); B(mc, 0.14, 0.025, 0.03, TM(null, { color: 0x40484c, metal: 0.5 }), 0, 0.34 + mci * 0.2, 0.25); }
+  C(mc, 0.03, 0.03, 0.14, 6, TM(null, { color: 0x33393d, metal: 0.5 }), -0.2, 0.07, 0.16); C(mc, 0.03, 0.03, 0.14, 6, TM(null, { color: 0x33393d, metal: 0.5 }), 0.2, 0.07, 0.16);
   addHand(w, r0.grp, 'hand_ward', -1.95, 0.72, -1.75, 0, -1.0, 0.85);
   // nightstand, monitor, clock, wall rail
   B(r0.grp, 0.45, 0.55, 0.4, TM('plaster', { rough: 0.7, color: 0xc9c3b2 }), -3.15, 0.28, -2.9);
@@ -553,7 +645,10 @@ function buildHospital() {
   sign(w, r1, 'g_signH', 1);
   // corridor doors
   for (var di = 0; di < 4; di++) { B(r1.grp, 0.07, 2.05, 0.95, TM('plaster', { rough: 0.7, color: 0x9bb0b0 }), -2.34, 1.02, -2.0 - di * 2.4); B(r1.grp, 0.05, 0.25, 0.5, new THREE.MeshBasicMaterial({ color: 0x27343a }), -2.29, 1.95, -2.0 - di * 2.4); }
-  for (var di2 = 0; di2 < 3; di2++) B(r1.grp, 0.07, 2.05, 0.95, TM('plaster', { rough: 0.7, color: 0x9bb0b0 }), 2.34, 1.02, -2.6 - di2 * 2.6);
+  for (var di2 = 0; di2 < 3; di2++) { if (di2 === 1) continue; B(r1.grp, 0.07, 2.05, 0.95, TM('plaster', { rough: 0.7, color: 0x9bb0b0 }), 2.34, 1.02, -2.6 - di2 * 2.6); }
+  var doorB1 = G(r1.grp, 2.34, 0, -5.2); REG(w, 'doorB', doorB1);
+  B(doorB1, 0.07, 2.05, 0.95, TM('plaster', { rough: 0.7, color: 0x9bb0b0 }), 0, 1.02, -0.475);
+  B(doorB1, 0.05, 0.25, 0.55, new THREE.MeshBasicMaterial({ color: 0x28353d }), -0.045, 1.95, -0.475);
   P(r1.grp, 4.8, 0.9, TM('plaster', { rough: 0.8, color: 0x8fb6b8, double: true }), 0, 1.15, r1.zc, 0, 0, 0).visible = false;
   wallPipe(r1, -2.3, 2.3, 0.92, r1.zb + 0.06, TM(null, { color: 0xb7c2c0, rough: 0.5, metal: 0.2 }));
   wallPipe(r1, -2.3, 2.3, 0.92, -3.4, TM(null, { color: 0xb7c2c0, rough: 0.5, metal: 0.2 })).rotation.y = Math.PI / 2;
@@ -564,6 +659,7 @@ function buildHospital() {
   var tv = P(r1.grp, 1.15, 0.65, TM('g_monitor_ui', { rough: 0.35, emissive: 0x0b2432, ei: 0.9 }), -2.3, 2.0, -4.4, 0, Math.PI / 2, 0); REG(w, 'tv', tv);
   B(r1.grp, 0.08, 0.78, 1.28, TM(null, { color: 0x15181c }), -2.36, 2.0, -4.4);
   addFig(w, r1.grp, 'fig_kim_corridor', 'g_kim_fig', 0.62, 1.8, 0.25, 0.95, -10.6, 0, 0.72);
+  addFig(w, r1.grp, 'fig_kim_corridor2', 'g_kim_fig', 0.6, 1.75, -1.35, 0.92, -9.3, 0.05, 0.6);
   P(r1.grp, 4.8, 0.3, TM('g_hazard', { rough: 0.85 }), 0, 0.016, 1.0, -Math.PI / 2, 0, 0);
   P(r1.grp, 0.7, 0.3, new THREE.MeshBasicMaterial({ color: 0x1a8a50 }), 0, 2.5, r1.zb + 0.06, 0, 0, 0);
   useModel('metal_stool_01', r1.grp, 1.9, 0, -5.4, 0.2, 1.0);
@@ -602,7 +698,9 @@ function buildHospital() {
   for (var si2 = 0; si2 < 3; si2++) B(r2.grp, 0.36, 0.06, 0.4, TM(null, { color: 0xbfc9cc, metal: 0.4 }), -3.75, 0.92, -2.25 + si2 * 0.08);
   B(r2.grp, 1.1, 1.9, 0.5, TM('metal_plates', { rough: 0.5, metal: 0.3 }), 3.6, 0.95, -3.0, -0.25);
   P(r2.grp, 0.4, 0.3, new THREE.MeshBasicMaterial({ color: 0x0b1418 }), 3.44, 1.62, -2.72, 0, -0.25, 0);
-  useModel('hanging_industrial_lamp', r2.grp, -2.2, 2.6, -0.8, 0.2, 0.8);
+  useModel('hanging_industrial_lamp', r2.grp, -2.2, 3.14, -0.8, 0.2, 0.8, true);
+  clockOnWall(w, r2, -2.95, 2.78, r2.zb + 0.035, 'clockHands');
+  var hce = useModel('plastic_monobloc_chair_01', r2.grp, -2.0, 0, -2.55, 0.5, 1.0); hce.visible = false; REG(w, 'chair_extra', hce);
   P(r2.grp, 4.0, 0.3, TM('g_hazard', { rough: 0.85 }), 0, 0.016, 0.9, -Math.PI / 2, 0, 0);
   // ---------------- CAM 3: 영안실 ----------------
   var r3 = room(w, 3, { floor: 'tiles_hospital', wall: 'plaster', wallTint: 0x9aa6ac, lights: [[-1.5, 2.95, -1.4, 0xa9c2e6, 0.85, 13], [1.6, 2.95, -2.4, 0x9cb8de, 0.6, 13]] });
@@ -612,7 +710,7 @@ function buildHospital() {
   var drawerBase = new THREE.MeshStandardMaterial({ color: 0x9fa7aa, metalness: 0.5, roughness: 0.45 });
   for (var col = 0; col < 3; col++) for (var row = 0; row < 2; row++) {
     var dx = -1.25 + col * 1.25, dy = 0.68 + row * 0.86;
-    if (col === 1 && row === 1) continue;
+    if ((col === 1 && row === 1) || (col === 0 && row === 0)) continue;
     B(r3.grp, 1.12, 0.72, 0.1, drawerBase, dx, dy, -3.37);
     B(r3.grp, 0.34, 0.05, 0.05, TM(null, { color: 0x30363a, metal: 0.6 }), dx, dy + 0.12, -3.29);
     P(r3.grp, 0.3, 0.12, TM(null, { color: 0xd8d5c4, rough: 0.8 }), dx, dy - 0.2, -3.315, 0, 0, 0);
@@ -621,6 +719,10 @@ function buildHospital() {
   B(drawerA, 1.12, 0.72, 0.1, drawerBase, 0, 0, 0);
   B(drawerA, 0.34, 0.05, 0.05, TM(null, { color: 0x30363a, metal: 0.6 }), 0, 0.12, 0.075);
   P(drawerA, 0.3, 0.12, TM(null, { color: 0xd8d5c4, rough: 0.8 }), 0, -0.2, 0.052, 0, 0, 0);
+  var drawerB = G(r3.grp, -1.25, 0.68, -3.33); REG(w, 'drawerB', drawerB);
+  B(drawerB, 1.12, 0.72, 0.1, drawerBase, 0, 0, 0);
+  B(drawerB, 0.34, 0.05, 0.05, TM(null, { color: 0x30363a, metal: 0.6 }), 0, 0.12, 0.075);
+  P(drawerB, 0.3, 0.12, TM(null, { color: 0xd8d5c4, rough: 0.8 }), 0, -0.2, 0.052, 0, 0, 0);
   // gurney
   var gur = G(r3.grp, -1.75, 0, -1.55);
   B(gur, 0.78, 0.08, 1.95, TM('metal_plates', { rough: 0.45, metal: 0.5 }), 0, 0.62, 0);
@@ -633,7 +735,9 @@ function buildHospital() {
   B(r3.grp, 0.9, 0.85, 0.5, TM('metal_plates', { rough: 0.5, metal: 0.35 }), 3.6, 0.42, -2.9);
   C(r3.grp, 0.22, 0.18, 0.16, 16, TM(null, { color: 0xc6cdd0, metal: 0.4, rough: 0.3 }), 3.6, 0.92, -2.9);
   C(r3.grp, 0.03, 0.03, 0.22, 8, TM(null, { color: 0x9aa4a8, metal: 0.6 }), 3.6, 1.05, -3.0);
-  B(r3.grp, 0.4, 0.5, 0.4, TM(null, { color: 0x4a5a62, metal: 0.3 }), 2.9, 0.25, -1.2);
+  B(r3.grp, 0.42, 0.48, 0.42, TM(null, { color: 0x4a5a62, metal: 0.3 }), 2.9, 0.24, -1.2);
+  B(r3.grp, 0.46, 0.05, 0.46, TM(null, { color: 0x39454b, metal: 0.3 }), 2.9, 0.5, -1.2);
+  P(r3.grp, 0.3, 0.2, TM('g_hazard', { rough: 0.8 }), 2.9, 0.36, -0.993, 0, 0, 0);
   clockOnWall(w, r3, 2.9, 2.5, r3.zb + 0.035, null);
   P(r3.grp, 5.0, 0.3, TM('g_hazard', { rough: 0.85 }), 0, 0.016, 0.6, -Math.PI / 2, 0, 0);
   // fluorescent fixture foreground
@@ -691,6 +795,10 @@ function buildSchool() {
   }
   addFig(w, r0.grp, 'fig_window_shadow', 'g_kim_sil', 0.58, 1.3, 4.42, 1.95, -0.5, -Math.PI / 2, 0.8);
   addFig(w, r0.grp, 'fig_kim_seat', 'g_kim_fig', 0.62, 1.05, -2.55, 1.12, -2.55, 0.06, 0.95);
+  var bkEx = G(r0.grp, 0.85 + 0.14, 0.78, -0.35 + 0.12);
+  B(bkEx, 0.26, 0.05, 0.34, TM(null, { color: 0x8a2f2f, rough: 0.7 }), 0, 0, 0, 0.4); B(bkEx, 0.24, 0.035, 0.32, TM(null, { color: 0xe6dfc8, rough: 0.9 }), 0.01, 0.045, 0, 0.15);
+  bkEx.visible = false; REG(w, 'book_extra', bkEx);
+  addFig(w, r0.grp, 'fig_window_shadow2', 'g_kim_sil', 0.58, 1.3, 4.42, 1.95, 1.4, -Math.PI / 2, 0.8);
   var ext = G(r0.grp, -3.95, 0, -3.4); REG(w, 'extinguisher', ext);
   C(ext, 0.09, 0.09, 0.46, 12, TM(null, { color: 0xb01f1f, rough: 0.45, metal: 0.3 }), 0, 0.3, 0);
   C(ext, 0.03, 0.03, 0.1, 8, TM(null, { color: 0x222222 }), 0, 0.58, 0);
@@ -735,6 +843,7 @@ function buildSchool() {
   addFig(w, r1.grp, 'fig_kim_corridor', 'g_kim_fig', 0.62, 1.8, 0.15, 0.95, -10.8, 0, 0.7);
   useModel('SchoolChair_01', r1.grp, -1.9, 0.0, -5.4, 0.4, 1.0);
   useModel('SchoolChair_01', r1.grp, -1.85, 0.62, -5.4, 0.4, 1.0);
+  var ccs = useModel('SchoolChair_01', r1.grp, -1.5, 0, -2.4, 0.6, 1.0); ccs.visible = false; REG(w, 'chair_corr_s', ccs);
   P(r1.grp, 4.8, 0.3, TM('g_hazard', { rough: 0.85 }), 0, 0.016, 1.1, -Math.PI / 2, 0, 0);
   P(r1.grp, 0.7, 0.3, new THREE.MeshBasicMaterial({ color: 0x1a8a50 }), 0, 2.5, r1.zb + 0.06, 0, 0, 0);
   for (var dw = 0; dw < 3; dw++) P(r1.grp, 0.9, 1.3, new THREE.MeshStandardMaterial({ color: 0x101c30, emissive: 0x16294a, emissiveIntensity: 0.6 }), 2.42, 1.75, -1.4 - dw * 3.2, 0, -Math.PI / 2, 0);
@@ -757,16 +866,23 @@ function buildSchool() {
   addFig(w, r2.grp, 'fig_kim_gym', 'g_kim_fig', 0.62, 1.8, 0.5, 0.95, -6.4, 0.05, 0.8);
   // hoops
   function hoop(w2, parent, x, z) {
-    C(parent, 0.07, 0.09, 3.4, 10, TM(null, { color: 0x8a8f94, metal: 0.5 }), x, 1.7, z);
-    B(parent, 1.5, 0.95, 0.06, TM(null, { color: 0xd8d5cc, rough: 0.6 }), x - Math.sign(x) * 0.75, 3.3, z, Math.PI / 2);
-    B(parent, 0.5, 0.34, 0.03, TM(null, { color: 0xc23a2a, rough: 0.7 }), x - Math.sign(x) * 0.76, 3.25, z + 0.05, Math.PI / 2);
+    var sgn = Math.sign(x);
+    C(parent, 0.07, 0.09, 3.6, 10, TM(null, { color: 0x8a8f94, metal: 0.5 }), x, 1.8, z);
+    B(parent, 0.5, 0.07, 0.09, TM(null, { color: 0x8a8f94, metal: 0.5 }), x - sgn * 0.3, 3.52, z);
+    B(parent, 0.06, 0.95, 1.5, TM(null, { color: 0xd8d5cc, rough: 0.6 }), x - sgn * 0.72, 3.3, z);
+    B(parent, 0.02, 0.34, 0.5, TM(null, { color: 0xc23a2a, rough: 0.7 }), x - sgn * 0.755, 3.25, z);
   }
-  hoop(w, r2.grp, 5.2, -4.2); hoop(w, r2.grp, -5.2, -4.2);
-  var hp = G(r2.grp, 4.25, 3.04, -4.2); REG(w, 'hoop', hp);
+  hoop(null, r2.grp, 5.2, -4.2); hoop(null, r2.grp, -5.2, -4.2);
+  var hp = G(r2.grp, 4.15, 3.02, -4.2); REG(w, 'hoop', hp);
   var rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.022, 8, 20), TM(null, { color: 0xd2541f, rough: 0.5, metal: 0.3 })); rim.rotation.x = Math.PI / 2; hp.add(rim);
   for (var ni = 0; ni < 8; ni++) { var na = ni / 8 * Math.PI * 2; var nt = C(hp, 0.008, 0.008, 0.42, 5, TM(null, { color: 0xdcdcd2, rough: 0.9 }), Math.cos(na) * 0.22 - Math.cos(na) * 0.06, -0.22, Math.sin(na) * 0.22 - Math.sin(na) * 0.06); nt.rotation.z = Math.cos(na) * 0.3; nt.rotation.x = -Math.sin(na) * 0.3; }
   // bleachers left
-  for (var bs = 0; bs < 4; bs++) B(r2.grp, 0.9, 0.42 + bs * 0.42, 6.4, TM('wood_floor', { rough: 0.75, color: 0x7a5c3a }), -5.4 + bs * 0.85, 0.2 + bs * 0.42, -1.2);
+  var bl = G(r2.grp, 0, 0, 0); REG(w, 'bleachers', bl);
+  for (var bs = 0; bs < 4; bs++) B(bl, 0.9, 0.42 + bs * 0.42, 6.4, TM('wood_floor', { rough: 0.75, color: 0x7a5c3a }), -5.4 + bs * 0.85, 0.2 + bs * 0.42, -1.2);
+  var cg = G(r2.grp, 1.6, 0, -1.4); REG(w, 'cone_gym', cg); cg.visible = false;
+  C(cg, 0.035, 0.24, 0.62, 14, TM(null, { color: 0xe0621c, rough: 0.6 }), 0, 0.34, 0);
+  B(cg, 0.5, 0.05, 0.5, TM(null, { color: 0xd8571a, rough: 0.6 }), 0, 0.03, 0);
+  C(cg, 0.13, 0.16, 0.1, 14, TM(null, { color: 0xf0f0e8, rough: 0.5 }), 0, 0.34, 0);
   // stacked chairs & ball
   for (var sc = 0; sc < 4; sc++) useModel('SchoolChair_01', r2.grp, 3.8, 0.02 + sc * 0.06, 0.6, 0.3 + sc * 0.3, 1.0);
   var ball = S(r2.grp, 0.13, TM(null, { color: 0xc9601e, rough: 0.75 }), -1.2, 0.15, -1.4); ball.visible = false; REG(w, 'ball', ball);
@@ -778,15 +894,17 @@ function buildSchool() {
   B(r2.grp, 0.18, 0.08, 4.0, new THREE.MeshStandardMaterial({ color: 0x20242c, emissive: 0xfff0d6, emissiveIntensity: 0.8, roughness: 0.5 }), -3.2, 5.5, -1.0, 0.5);
   B(r2.grp, 0.18, 0.08, 4.0, new THREE.MeshStandardMaterial({ color: 0x20242c, emissive: 0xfff0d6, emissiveIntensity: 0.8, roughness: 0.5 }), 3.2, 5.5, -6.6, -0.4);
   // ---------------- CAM 3: 화장실 ----------------
-  var r3 = room(w, 3, { floor: 'tiles_hospital', wall: 'plaster', wallTint: 0xaab9b6, H: 3.0, lights: [[-1.0, 2.85, -1.2, 0xe2f4f6, 0.9, 12], [1.6, 2.85, -2.6, 0xd8eef2, 0.6, 12]] });
+  var r3 = room(w, 3, { floor: 'tiles_hospital', wall: 'plaster', wallTint: 0x8fa2a0, H: 3.0, lights: [[-1.0, 2.85, -1.2, 0xe2f4f6, 0.5, 12], [1.6, 2.85, -2.6, 0xd8eef2, 0.32, 12]] });
   sign(w, r3, 'g_signS', 3);
   // sinks + mirror on left wall
   for (var sk = 0; sk < 2; sk++) {
-    B(r3.grp, 0.78, 0.18, 0.46, TM(null, { color: 0xd4dcdc, rough: 0.3 }), -2.75, 0.8, -2.2 + sk * 1.05);
-    C(r3.grp, 0.04, 0.05, 0.55, 10, TM(null, { color: 0xd4dcdc, rough: 0.3 }), -2.75, 0.55, -2.2 + sk * 1.05);
-    C(r3.grp, 0.025, 0.025, 0.22, 8, TM(null, { color: 0xaab2b6, metal: 0.7, rough: 0.25 }), -2.55, 0.98, -2.2 + sk * 1.05);
-    B(r3.grp, 0.06, 0.9, 0.85, TM(null, { color: 0x1f2a30 }), -2.96, 1.75, -2.2 + sk * 1.05);
-    P(r3.grp, 0.78, 0.82, new THREE.MeshStandardMaterial({ color: 0x6d7f88, rough: 0.12, metalness: 0.75 }), -2.92, 1.75, -2.2 + sk * 1.05, 0, Math.PI / 2, 0);
+    var sp = r3.grp;
+    if (sk === 0) { sp = G(r3.grp, 0, 0, 0); REG(w, 'sinkA', sp); }
+    B(sp, 0.78, 0.18, 0.46, TM(null, { color: 0xd4dcdc, rough: 0.3 }), -2.75, 0.8, -2.2 + sk * 1.05);
+    C(sp, 0.04, 0.05, 0.55, 10, TM(null, { color: 0xd4dcdc, rough: 0.3 }), -2.75, 0.55, -2.2 + sk * 1.05);
+    C(sp, 0.025, 0.025, 0.22, 8, TM(null, { color: 0xaab2b6, metal: 0.7, rough: 0.25 }), -2.55, 0.98, -2.2 + sk * 1.05);
+    B(sp, 0.06, 0.9, 0.85, TM(null, { color: 0x1f2a30 }), -2.96, 1.75, -2.2 + sk * 1.05);
+    P(sp, 0.78, 0.82, new THREE.MeshStandardMaterial({ color: 0x6d7f88, rough: 0.12, metalness: 0.75 }), -2.92, 1.75, -2.2 + sk * 1.05, 0, Math.PI / 2, 0);
   }
   // mirror kim plane (figure)
   var mir = P(r3.grp, 0.7, 0.76, new THREE.MeshBasicMaterial({ map: TEX.g_kim_sil, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }), -2.905, 1.72, -2.2, 0, Math.PI / 2, 0);
@@ -803,14 +921,20 @@ function buildSchool() {
   B(r3.grp, 0.06, 1.9, 0.06, stallMat, 2.75, 1.0, -3.0);
   // wet sign, bin, dryer, open floor clutter
   var ws3 = useModel('WetFloorSign_01', r3.grp, 0.45, 0, -0.5, 0.25, 1.0); ws3.visible = false; REG(w, 'wetSign', ws3);
-  B(r3.grp, 0.42, 0.62, 0.42, TM('metal_plates', { rough: 0.5, metal: 0.3 }), 2.95, 0.31, -0.2);
+  var trash = G(r3.grp, 2.95, 0, -0.2); REG(w, 'trash', trash);
+  B(trash, 0.42, 0.62, 0.42, TM('metal_plates', { rough: 0.5, metal: 0.3 }), 0, 0.31, 0);
+  B(trash, 0.46, 0.05, 0.46, TM(null, { color: 0x2f363b, rough: 0.6 }), 0, 0.64, 0);
   B(r3.grp, 0.36, 0.42, 0.2, TM(null, { color: 0xd7dee0, rough: 0.5 }), 3.6, 1.55, -2.0, -Math.PI / 2);
-  for (var ti = 0; ti < 6; ti++) B(r3.grp, 0.42, 0.05, 0.03, TM(null, { color: 0xb9c2c4, metal: 0.5 }), 2.96, 0.15 + ti * 0.08, 0.0, 0);
+  for (var ti = 0; ti < 6; ti++) B(trash, 0.42, 0.05, 0.03, TM(null, { color: 0xb9c2c4, metal: 0.5 }), 0.01, 0.15 + ti * 0.08, 0.2, 0);
   wallPipe(r3, -3, 3, 2.9, r3.zb + 0.1, TM('metal_rust', { rough: 0.5, metal: 0.35 }));
   P(r3.grp, 3.0, 0.3, TM('g_hazard', { rough: 0.85 }), 1.4, 0.016, -2.4, -Math.PI / 2, 0, 0);
   B(r3.grp, 0.9, 0.5, 0.3, TM(null, { color: 0x3a4a50 }), -1.5, 0.25, 1.2);
   // fluorescent tube foreground
   B(r3.grp, 1.3, 0.06, 0.16, new THREE.MeshStandardMaterial({ color: 0x22262e, emissive: 0xdff4ff, emissiveIntensity: 0.9 }), 0, 2.92, -0.6);
+  addHand(w, r3.grp, 'hand_mirror', -2.895, 1.62, -2.2, Math.PI / 2, 0, 0.9);
+  var sd2 = G(r3.grp, 2.35, 0, -2.86); REG(w, 'stallDoor2', sd2);
+  B(sd2, 0.62, 1.85, 0.05, TM(null, { color: 0x879492, rough: 0.7 }), -0.31, 1.05, 0);
+  B(sd2, 0.05, 0.08, 0.07, TM(null, { color: 0x2a2f31, metal: 0.5 }), -0.56, 1.05, 0.05);
   w.note = 'school';
   return finProps(w);
 }
@@ -893,8 +1017,7 @@ function activeRamen(camIdx) { return activeOnCam('ramen', camIdx); }
 function activeTilt(camIdx) { return activeOnCam('tilt', camIdx); }
 
 function drawOsd(ctx, map, camIdx, elapsed, now) {
-  var sec = Math.floor(elapsed / 1000), base = 21 * 3600 + sec;
-  var hh = String(Math.floor(base / 3600) % 24).padStart(2, '0'), mm = String(Math.floor(base / 60) % 60).padStart(2, '0'), ss = String(base % 60).padStart(2, '0');
+  var hhmmss = obsFmtClock(elapsed), hh = hhmmss.slice(0, 2), mm = hhmmss.slice(3, 5), ss = hhmmss.slice(6, 8);
   ctx.save(); ctx.textBaseline = 'top'; ctx.textAlign = 'left';
   ctx.font = 'bold 10px ' + MONO;
   ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(5, 5, 156, 28);
@@ -1058,6 +1181,86 @@ function fixAnomaly(a) {
   var i = run.active.indexOf(a); if (i >= 0) run.active.splice(i, 1);
   run.fixed++; run.okFlashUntil = performance.now() + 420; playOne('sfx/report_ok', 0.6);
 }
+function submitReport(now) {
+  if (!run || run.pending || now < run.cooldownUntil) return false;
+  var r = run.report; if (r.room === null || r.room === undefined || !r.cat) return false;
+  run.pending = { room: r.room, cat: r.cat, at: now, resolveAt: now + OBS_REPORT.delay };
+  r.open = false; r.room = null; r.cat = null;
+  playOne('sfx/glitch', 0.22);
+  AUD.log.push('report:' + run.pending.room + ':' + run.pending.cat);
+  return true;
+}
+function resolveReport(now) {
+  var p = run.pending; if (!p) return; run.pending = null;
+  var hitAnom = null;
+  for (var i = 0; i < run.active.length; i++) { var a = run.active[i]; if (a.entry.cam === p.room && obsAnomCat(a.def) === p.cat) { hitAnom = a; break; } }
+  if (hitAnom) {
+    try { hitAnom.impl.fix(); } catch (e) { window.__errs.push('fix:' + e.message); }
+    var ix = run.active.indexOf(hitAnom); if (ix >= 0) run.active.splice(ix, 1);
+    run.fixed++; run.okFlashUntil = now + 520; run.cooldownUntil = now + OBS_REPORT.cdOk; run.lastResult = 'ok';
+    run.toast = { text: '올바른 신고 — 이상현상 해결', color: '#7dffc0', until: now + 2200 };
+    playOne('sfx/report_ok', 0.65); AUD.log.push('result:ok:' + hitAnom.def.id);
+  } else {
+    run.wrong++; run.cooldownUntil = now + OBS_REPORT.cdWrong; run.lastResult = 'wrong';
+    run.toast = { text: '오신고 — ' + Math.round(OBS_REPORT.cdWrong / 1000) + '초 후 재보고 가능', color: '#ff8a7a', until: now + 2400 };
+    playOne('sfx/report_wrong', 0.6); AUD.log.push('result:wrong');
+  }
+}
+function tryOpenReport(now) {
+  if (!run) return;
+  if (run.pending) { run.toast = { text: '접수 확인 중… 결과를 기다리세요', color: '#e6c46a', until: now + 1400 }; return; }
+  if (now < run.cooldownUntil) { run.toast = { text: '보고 대기 중 — ' + Math.ceil((run.cooldownUntil - now) / 1000) + '초', color: '#e6c46a', until: now + 1200 }; return; }
+  run.report.open = true; run.report.room = null; run.report.cat = null;
+}
+var RB = { x: 822, y: 474, w: 120, h: 54 };
+var PANEL = { x: 110, y: 34, w: 740, h: 430 };
+function panelRects() {
+  var out = [];
+  for (var i = 0; i < 4; i++) out.push({ type: 'room', idx: i, x: 140 + (i % 2) * 358, y: 108 + Math.floor(i / 2) * 50, w: 338, h: 42 });
+  for (var c = 0; c < OBS_CATS.length; c++) out.push({ type: 'cat', idx: c, x: 140 + (c % 3) * 226, y: 234 + Math.floor(c / 3) * 48, w: 210, h: 40 });
+  out.push({ type: 'submit', x: 250, y: 354, w: 200, h: 50 });
+  out.push({ type: 'cancel', x: 510, y: 354, w: 200, h: 50 });
+  return out;
+}
+function drawReportPanel(now) {
+  var map = run.map;
+  g.fillStyle = 'rgba(0,0,0,0.66)'; g.fillRect(0, 0, CW, CH);
+  g.fillStyle = '#0c1117'; rrect(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 12); g.fill();
+  g.lineWidth = 1.5; g.strokeStyle = '#3d4753'; rrect(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 12); g.stroke();
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#ece5d5'; g.font = '700 24px ' + FONT; g.fillText('이상현상 신고', PANEL.x + 30, PANEL.y + 40);
+  g.textAlign = 'right'; g.fillStyle = '#8a95a2'; g.font = '500 13px ' + FONT; g.fillText('접수 후 ' + Math.round(OBS_REPORT.delay / 1000) + '초 뒤 결과가 나옵니다', PANEL.x + PANEL.w - 30, PANEL.y + 38);
+  g.textAlign = 'left'; g.fillStyle = '#c9a45c'; g.font = '700 15px ' + FONT; g.fillText('1. 발생한 방', 140, 96);
+  g.fillText('2. 이상현상 종류', 140, 222);
+  panelRects().forEach(function (r) {
+    var on = false, label = '';
+    if (r.type === 'room') { on = run.report.room === r.idx; label = 'CAM 0' + (r.idx + 1) + '   ' + map.cams[r.idx]; }
+    else if (r.type === 'cat') { on = run.report.cat === OBS_CATS[r.idx].id; label = OBS_CATS[r.idx].label; }
+    else if (r.type === 'submit') label = '신고 접수';
+    else label = '취소';
+    g.fillStyle = '#171d26'; rrect(r.x, r.y, r.w, r.h, 7); g.fill();
+    if (on) { g.fillStyle = '#d95f3a'; rrect(r.x, r.y, r.w, r.h, 7); g.fill(); }
+    g.lineWidth = on ? 2 : 1; g.strokeStyle = on ? '#ffb694' : '#39424e'; rrect(r.x, r.y, r.w, r.h, 7); g.stroke();
+    g.textAlign = 'center'; g.font = '600 17px ' + FONT;
+    if (r.type === 'submit') { var can = run.report.room !== null && !!run.report.cat; g.fillStyle = can ? '#c9a45c' : '#252c36'; rrect(r.x, r.y, r.w, r.h, 8); g.fill(); g.fillStyle = can ? '#15110a' : '#5c6772'; g.fillText(label, r.x + r.w / 2, r.y + 32); }
+    else { g.fillStyle = on ? '#1b0e09' : (r.type === 'room' ? '#dfe5ea' : '#c6cfd8'); g.fillText(label, r.x + r.w / 2, r.y + 27); }
+  });
+  g.textAlign = 'center'; g.fillStyle = '#7c8794'; g.font = '400 13px ' + FONT;
+  g.fillText('방과 종류가 모두 맞아야 해결됩니다 · 오신고 시 ' + Math.round(OBS_REPORT.cdWrong / 1000) + '초 동안 재보고 불가', 480, 436);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+}
+function handlePanelClick(pos) {
+  var rects = panelRects(), hit = null;
+  for (var i = 0; i < rects.length; i++) { var r = rects[i]; if (pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h) { hit = r; break; } }
+  if (!hit) return;
+  if (hit.type === 'room') { run.report.room = hit.idx; playOne('sfx/tick', 0.18); }
+  else if (hit.type === 'cat') { run.report.cat = OBS_CATS[hit.idx].id; playOne('sfx/tick', 0.18); }
+  else if (hit.type === 'cancel') { run.report.open = false; }
+  else if (hit.type === 'submit') {
+    if (run.report.room === null || !run.report.cat) { run.toast = { text: '방과 이상현상 종류를 모두 선택하세요', color: '#e6c46a', until: performance.now() + 1400 }; return; }
+    submitReport(performance.now());
+  }
+}
 function hitFor(a) {
   if (!run || a.entry.cam !== run.cam) return null;
   if (a.impl.rect) return a.impl.rect;
@@ -1071,6 +1274,7 @@ function hitFor(a) {
 function hitContains(h, x, y) { if (!h) return false; if (h.rx !== undefined) return Math.abs(x - h.x) <= h.rx && Math.abs(y - h.y) <= h.ry; var dx = x - h.x, dy = y - h.y; return dx * dx + dy * dy <= h.r * h.r; }
 function updateAnomalies(now) {
   run.elapsed = now - run.t0;
+  if (run.pending && now >= run.pending.resolveAt) resolveReport(now);
   while (run.idx < run.schedule.length && run.schedule[run.idx].t <= run.elapsed && run.active.length < 2) { spawnEntry(run.schedule[run.idx]); run.idx++; }
   for (var i = run.active.length - 1; i >= 0; i--) {
     var a = run.active[i], tt = run.elapsed - a.t0;
@@ -1171,7 +1375,7 @@ function startRun(mapId, force) {
   stopAllLoops();
   var w; try { w = getWorld(mapId); } catch (e) { window.__errs.push('start:' + (e && e.message)); return false; }
   initGL();
-  run = { mapId: mapId, map: OBS_MAPS[idx], world: w, schedule: planAnomalies(mapId, (Date.now() ^ 0x5eed) & 0x7fffffff), idx: 0, active: [], fixed: 0, wrong: 0, cam: 0, t0: performance.now(), elapsed: 0, okFlashUntil: 0, wrongUntil: 0, tickAt: 1000, nextStutterAt: 7000 + Math.random() * 4000, stutterUntil: 0, camSwitchAt: -1e9, caughtAt: 0, handDeclared: false, lastFeedAt: 0, lastStutterFrame: 0 };
+  run = { mapId: mapId, map: OBS_MAPS[idx], world: w, schedule: planAnomalies(mapId, (Date.now() ^ 0x5eed) & 0x7fffffff), idx: 0, active: [], fixed: 0, wrong: 0, cam: 0, t0: performance.now(), elapsed: 0, okFlashUntil: 0, wrongUntil: 0, tickAt: 1000, nextStutterAt: 7000 + Math.random() * 4000, stutterUntil: 0, camSwitchAt: -1e9, caughtAt: 0, handDeclared: false, lastFeedAt: 0, lastStutterFrame: 0, report: { open: false, room: null, cat: null }, pending: null, cooldownUntil: 0, lastResult: '', toast: null };
   if (!AUD.tick) AUD.tick = new Audio('assets/sfx/tick.mp3');
   prevRaw = null; feedFrames = 0;
   mode = 'play';
@@ -1260,16 +1464,19 @@ function drawSubtitles() {
   }
 }
 function drawHud(now) {
-  var map = run.map, remain = Math.max(0, OBS_DURATION - run.elapsed);
+  var map = run.map, el = run.elapsed;
   g.textBaseline = 'alphabetic';
   g.fillStyle = 'rgba(0,0,0,0.42)'; g.fillRect(0, 0, CW, 48);
   g.textAlign = 'left'; g.fillStyle = '#eae5d8'; g.font = '700 21px ' + FONT; g.fillText(map.name, 18, 32);
   var tw = g.measureText(map.name).width;
   if (Math.floor(now / 600) % 2 === 0) { g.fillStyle = '#ff3b30'; g.beginPath(); g.arc(18 + tw + 20, 25, 5, 0, Math.PI * 2); g.fill(); }
   g.fillStyle = '#f0ede3'; g.font = '700 13px ' + MONO; g.fillText('REC', 18 + tw + 31, 30);
-  g.textAlign = 'right'; g.fillStyle = remain < 60000 ? '#ff5a4a' : '#f2efe6'; g.font = '700 30px ' + MONO; g.fillText(obsFmtTime(remain), 944, 36);
+  // clock (not a countdown): 22:00 -> 06:00
+  g.textAlign = 'right'; g.fillStyle = el > 540000 ? '#ff5a4a' : '#f2efe6'; g.font = '700 30px ' + MONO; g.fillText(obsFmtClock(el), 944, 34);
+  g.fillStyle = '#8593a0'; g.font = '500 11px ' + FONT; g.fillText('근무 종료 06:00', 944, 46);
+  // counts
   g.textAlign = 'left'; g.fillStyle = '#a8b4bf'; g.font = '500 14px ' + FONT; g.fillText('보고 ' + run.fixed + '   오신고 ' + run.wrong, 18, 464);
-  g.textAlign = 'right'; g.fillStyle = '#7c8996'; g.fillText('이상현상 ' + run.active.length + '건 감지 중', 944, 464);
+  g.textAlign = 'right'; g.fillStyle = '#7c8996'; g.fillText('이상현상 ' + run.active.length + '건 감지 중', 808, 464);
   // bottom bar
   g.fillStyle = 'rgba(4,6,9,0.86)'; g.fillRect(0, 470, CW, 70);
   g.fillStyle = '#1a2029'; g.fillRect(0, 470, CW, 1);
@@ -1280,51 +1487,62 @@ function drawHud(now) {
     g.textAlign = 'left'; g.fillStyle = on ? '#1b0e09' : '#cfd7df'; g.font = '700 17px ' + FONT; g.fillText('0' + (i + 1), x + 14, y + 34);
     g.font = '500 16px ' + FONT; g.fillStyle = on ? '#1b0e09' : '#aab6c2'; g.fillText(map.cams[i], x + 48, y + 34);
   }
+  // report button with pending / cooldown state
+  var pending = !!run.pending, cd = Math.max(0, run.cooldownUntil - now), rlab = pending ? '확인 중' : cd > 0 ? '대기 ' + Math.ceil(cd / 1000) + 's' : '신고';
+  var rOn = !pending && cd <= 0;
+  g.fillStyle = rOn ? '#2a2013' : '#14181e'; rrect(RB.x, RB.y, RB.w, RB.h, 7); g.fill();
+  g.lineWidth = rOn ? 2 : 1; g.strokeStyle = rOn ? '#c9a45c' : '#333c48'; rrect(RB.x, RB.y, RB.w, RB.h, 7); g.stroke();
+  g.textAlign = 'center'; g.fillStyle = rOn ? '#f0d9a4' : '#77828e'; g.font = '700 20px ' + FONT; g.fillText(rlab, RB.x + RB.w / 2, RB.y + 29);
+  g.font = '500 11px ' + FONT; g.fillStyle = rOn ? '#a98d55' : '#5a646f'; g.fillText('이상현상 신고', RB.x + RB.w / 2, RB.y + 45);
+  // pending progress
+  if (pending) {
+    var left = Math.max(0, run.pending.resolveAt - now), p = 1 - left / OBS_REPORT.delay;
+    g.fillStyle = 'rgba(8,11,15,0.82)'; rrect(330, 54, 300, 34, 8); g.fill();
+    g.fillStyle = '#3a4450'; g.fillRect(346, 76, 268, 4); g.fillStyle = '#c9a45c'; g.fillRect(346, 76, 268 * Math.min(1, p), 4);
+    g.textAlign = 'center'; g.fillStyle = '#e0d6bd'; g.font = '600 14px ' + FONT; g.fillText('접수됨 — 결과 확인 중 ' + (left / 1000).toFixed(1) + 's', 480, 71);
+  }
   drawSubtitles();
-  // flashes
-  if (now < run.okFlashUntil) {
-    g.fillStyle = 'rgba(70,225,150,0.10)'; g.fillRect(0, 0, CW, CH);
-    g.textAlign = 'center'; g.fillStyle = '#7dffc0'; g.font = '700 26px ' + FONT; g.fillText('이상현상 보고', 480, 250);
+  // toast / result
+  if (run.toast && now < run.toast.until) {
+    g.font = '700 25px ' + FONT; var tw2 = g.measureText(run.toast.text).width + 60;
+    g.fillStyle = 'rgba(8,11,15,0.82)'; rrect(480 - tw2 / 2, 226, tw2, 46, 9); g.fill();
+    g.textAlign = 'center'; g.fillStyle = run.toast.color; g.fillText(run.toast.text, 480, 257);
   }
-  if (now < run.wrongUntil) {
-    g.fillStyle = 'rgba(255,60,40,0.10)'; g.fillRect(0, 0, CW, CH);
-    g.textAlign = 'center'; g.fillStyle = '#ff8a7a'; g.font = '700 26px ' + FONT; g.fillText('오신고 · +5초', 480, 250);
-  }
-  g.textAlign = 'left';
+  if (now < run.okFlashUntil) { g.fillStyle = 'rgba(70,225,150,0.08)'; g.fillRect(0, 0, CW, CH); }
+  if (run.report.open) drawReportPanel(now);
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
 }
-
 /* ---------------- input ---------------- */
 cv.addEventListener('pointerdown', function (e) {
   e.preventDefault();
   try { cv.setPointerCapture(e.pointerId); } catch (er) {}
   if (!audioReady && mode === 'menu') startMenuAudio();
   if (!audioReady) audioReady = true;
-  var pos = evtPos(e);
+  var pos = evtPos(e), now = performance.now();
   if (mode === 'menu') {
     if (EMBED && pos.x >= 848 && pos.x <= 942 && pos.y >= 18 && pos.y <= 52) { closeAll(); return; }
-    for (var i = 0; i < 3; i++) { var r = cardRect(i); if (pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h) { if (mapUnlocked(i)) startRun(OBS_MAPS[i].id); else { playOne('sfx/report_wrong', 0.45); menuToast = '이전 구역을 통과해야 합니다'; menuToastUntil = performance.now() + 1300; } return; } }
+    for (var i = 0; i < 3; i++) { var r = cardRect(i); if (pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h) { if (mapUnlocked(i)) startRun(OBS_MAPS[i].id); else { playOne('sfx/report_wrong', 0.45); menuToast = '이전 구역을 통과해야 합니다'; menuToastUntil = now + 1300; } return; } }
     return;
   }
   if (mode !== 'play' || !run) return;
+  if (run.report.open) { handlePanelClick(pos); return; }
   if (pos.y >= OBS_BTN.CAM_Y - 8) {
+    if (pos.x >= RB.x && pos.x <= RB.x + RB.w && pos.y >= RB.y && pos.y <= RB.y + RB.h) { tryOpenReport(now); return; }
     for (var c = 0; c < 4; c++) {
       var bx = OBS_BTN.CAM_X0 + c * (OBS_BTN.CAM_W + OBS_BTN.CAM_GAP);
       if (pos.x >= bx && pos.x <= bx + OBS_BTN.CAM_W && pos.y >= OBS_BTN.CAM_Y && pos.y <= OBS_BTN.CAM_Y + OBS_BTN.CAM_H) {
-        if (run.cam !== c) { run.cam = c; run.camSwitchAt = performance.now(); playOne('sfx/glitch', 0.3); }
+        if (run.cam !== c) { run.cam = c; run.camSwitchAt = now; playOne('sfx/glitch', 0.3); }
         return;
       }
     }
     return;
   }
-  var pick = null, best = 1e9;
-  run.active.forEach(function (a) {
-    var h = hitFor(a); if (!h || !hitContains(h, pos.x, pos.y)) return;
-    var d = h.r !== undefined ? Math.hypot(pos.x - h.x, pos.y - h.y) : 0; if (d < best) { best = d; pick = a; }
-  });
-  if (pick) { fixAnomaly(pick); return; }
-  run.t0 += OBS_WRONG_PENALTY; run.wrong++; run.wrongUntil = performance.now() + 420; playOne('sfx/report_wrong', 0.55);
+  // tapping the feed opens the report panel (no direct click-to-report)
+  tryOpenReport(now);
 });
-window.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { if (mode === 'play' && run && run.report.open) run.report.open = false; else closeAll(); }
+});
 window.addEventListener('resize', fit);
 
 /* ---------------- QA ---------------- */
@@ -1354,10 +1572,14 @@ function worldStats(w) {
 if (QA) {
   window.__obsQA = {
     state: function () {
+      var now = performance.now();
       if (!run) return { mode: mode, progress: progress.slice(), audio: AUD.log.slice(-8) };
       return { mode: mode, map: run.mapId, cam: run.cam, elapsed: Math.round(run.elapsed), fixed: run.fixed, wrong: run.wrong,
-        active: run.active.map(function (a) { return { id: a.def.id, kind: a.def.kind, cam: a.entry.cam, t: Math.round(run.elapsed - a.t0), patience: a.entry.patience, hit: hitFor(a) }; }),
-        caught: mode === 'caught', audio: AUD.log.slice(-8) };
+        active: run.active.map(function (a) { return { id: a.def.id, kind: a.def.kind, cat: obsAnomCat(a.def), cam: a.entry.cam, t: Math.round(run.elapsed - a.t0), patience: a.entry.patience, hit: hitFor(a) }; }),
+        reportOpen: !!run.report.open, selRoom: run.report.room, selCat: run.report.cat,
+        pending: run.pending ? { room: run.pending.room, cat: run.pending.cat, msLeft: Math.max(0, Math.round(run.pending.resolveAt - now)) } : null,
+        cooldownMs: Math.max(0, Math.round(run.cooldownUntil - now)), lastResult: run.lastResult, toast: run.toast && now < run.toast.until ? run.toast.text : '',
+        clock: obsFmtClock(run.elapsed), caught: mode === 'caught', audio: AUD.log.slice(-10) };
     },
     start: function (mapId) { return startRun(mapId, true); },
     cam: function (i) { if (run) { run.cam = i; run.camSwitchAt = performance.now(); } },
@@ -1386,6 +1608,12 @@ if (QA) {
       });
       return miss;
     },
+    modelBoxes: function () { var out = {}; MODEL_IDS.forEach(function (id) { if (!MODELS[id]) { out[id] = null; return; } var b = new THREE.Box3().setFromObject(MODELS[id]); var sz = new THREE.Vector3(); b.getSize(sz); out[id] = { min: [+b.min.x.toFixed(2), +b.min.y.toFixed(2), +b.min.z.toFixed(2)], max: [+b.max.x.toFixed(2), +b.max.y.toFixed(2), +b.max.z.toFixed(2)], size: [+sz.x.toFixed(2), +sz.y.toFixed(2), +sz.z.toFixed(2)] }; }); return out; },
+    openPanel: function () { if (run) { run.report.open = true; run.report.room = null; run.report.cat = null; } },
+    panelRects: function () { return panelRects(); },
+    select: function (room, catId) { if (run) { run.report.room = room; run.report.cat = catId; } },
+    report: function (room, catId) { if (!run) return false; run.report.room = room; run.report.cat = catId; return submitReport(performance.now()); },
+    pendingLeft: function () { return run && run.pending ? Math.max(0, Math.round(run.pending.resolveAt - performance.now())) : 0; },
     audioLog: function () { return AUD.log.slice(); }
   };
 }
